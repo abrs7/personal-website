@@ -10,7 +10,7 @@ const Header = () => {
   const navigate = useNavigate();
 
   const navigationItems = [
-    { name: 'Home', path: '/homepage', icon: 'Home' },
+    { name: 'Home', path: '/', icon: 'Home' },
     { name: 'About', path: '/about', icon: 'User' },
     { name: 'Experience', path: '/experience', icon: 'Briefcase' },
     { name: 'Projects', path: '/projects', icon: 'Code' },
@@ -18,11 +18,14 @@ const Header = () => {
   ];
 
   const isActivePath = (path) => {
+    if (path === '/') {
+      return location?.pathname === '/' || location?.pathname === '/homepage';
+    }
     return location?.pathname === path;
   };
 
   const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setIsMobileMenuOpen((prev) => !prev);
   };
 
   return (
@@ -30,32 +33,33 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/homepage" className="flex items-center space-x-2 group">
+          <Link to="/" className="flex items-center space-x-2.5 group">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center transition-brand group-hover:glow-accent">
               <span className="text-primary-foreground font-bold text-lg">A</span>
             </div>
-            <span className="text-xl font-bold text-foreground">Abraham Asrat</span>
+            <span className="text-lg sm:text-xl font-bold text-foreground">Abraham Asrat</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            {navigationItems?.map((item) => (
+          <nav className="hidden md:flex items-center space-x-2 lg:space-x-4" aria-label="Main navigation">
+            {navigationItems.map((item) => (
               <Link
-                key={item?.path}
-                to={item?.path}
+                key={item.path}
+                to={item.path}
                 className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-brand ${
-                  isActivePath(item?.path)
-                    ? 'text-primary bg-primary/10' :'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  isActivePath(item.path)
+                    ? 'text-primary bg-primary/10'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                 }`}
               >
-                <Icon name={item?.icon} size={16} />
-                <span>{item?.name}</span>
+                <Icon name={item.icon} size={16} />
+                <span>{item.name}</span>
               </Link>
             ))}
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-3">
             <Button
               variant="outline"
               size="sm"
@@ -83,6 +87,7 @@ const Header = () => {
             onClick={toggleMobileMenu}
             className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-brand"
             aria-label="Toggle mobile menu"
+            aria-expanded={isMobileMenuOpen}
           >
             <Icon name={isMobileMenuOpen ? 'X' : 'Menu'} size={24} />
           </button>
@@ -91,31 +96,35 @@ const Header = () => {
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-border animate-slide-up">
-            <nav className="flex flex-col space-y-2">
-              {navigationItems?.map((item) => (
+            <nav className="flex flex-col space-y-2" aria-label="Mobile navigation">
+              {navigationItems.map((item) => (
                 <Link
-                  key={item?.path}
-                  to={item?.path}
+                  key={item.path}
+                  to={item.path}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-brand ${
-                    isActivePath(item?.path)
-                      ? 'text-primary bg-primary/10' :'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    isActivePath(item.path)
+                      ? 'text-primary bg-primary/10'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                 >
-                  <Icon name={item?.icon} size={18} />
-                  <span>{item?.name}</span>
+                  <Icon name={item.icon} size={18} />
+                  <span>{item.name}</span>
                 </Link>
               ))}
-              
+
               {/* Mobile CTAs */}
-              <div className="flex flex-col space-y-2 pt-4 border-t border-border mt-4">
+              <div className="flex flex-col space-y-2 pt-4 border-t border-border mt-2">
                 <Button
                   variant="outline"
                   size="sm"
                   iconName="Download"
                   iconPosition="left"
                   fullWidth
-                  onClick={downloadResume}
+                  onClick={() => {
+                    downloadResume();
+                    setIsMobileMenuOpen(false);
+                  }}
                 >
                   Download Resume
                 </Button>
@@ -138,11 +147,12 @@ const Header = () => {
           </div>
         )}
       </div>
+
       {/* Availability Status Bar */}
-      <div className="bg-success/10 border-b border-success/20">
+      <div className="bg-success/10 border-t border-success/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center py-2">
-            <div className="flex items-center space-x-2 text-sm">
+          <div className="flex items-center justify-center py-1.5">
+            <div className="flex items-center space-x-2 text-xs sm:text-sm">
               <div className="w-2 h-2 bg-success rounded-full animate-pulse"></div>
               <span className="text-success font-medium">Available for new opportunities</span>
             </div>

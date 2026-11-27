@@ -17,6 +17,8 @@ const ContactForm = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const projectTypes = [
     { value: 'backend-development', label: 'Backend Development' },
@@ -35,7 +37,7 @@ const ContactForm = () => {
     { value: '25k-50k', label: '$25,000 - $50,000' },
     { value: '50k-100k', label: '$50,000 - $100,000' },
     { value: 'over-100k', label: 'Over $100,000' },
-    { value: 'discuss', label: 'Let\'s Discuss' }
+    { value: 'discuss', label: "Let's Discuss" }
   ];
 
   const timelines = [
@@ -48,54 +50,78 @@ const ContactForm = () => {
   ];
 
   const handleInputChange = (e) => {
-    const { name, value } = e?.target;
-    setFormData(prev => ({
+    const { name, value } = e.target;
+    setFormData((prev) => ({
       ...prev,
       [name]: value
     }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleSelectChange = (name, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value
     }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleSubmit = async (e) => {
-    e?.preventDefault();
+    e.preventDefault();
+    const errors = {};
+    if (!formData.name.trim()) errors.name = 'Please enter your name.';
+    if (!formData.email.trim()) errors.email = 'Please enter your email address.';
+    if (!formData.projectType) errors.projectType = 'Please select a project type.';
+    if (!formData.message.trim()) errors.message = 'Please share some details about your project.';
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitStatus(null);
-    
+    setErrorMessage('');
+
     try {
       const response = await sendContactEmail(formData);
-      
+
       if (response.success) {
-      setSubmitStatus('success');
-      setFormData({
-        name: '',
-        email: '',
-        company: '',
-        projectType: '',
-        budget: '',
-        timeline: '',
-        message: ''
-      });
+        setSubmitStatus('success');
+        setFormData({
+          name: '',
+          email: '',
+          company: '',
+          projectType: '',
+          budget: '',
+          timeline: '',
+          message: ''
+        });
       } else {
         setSubmitStatus('error');
+        setErrorMessage('Failed to send message. Please try again or email me directly.');
       }
     } catch (error) {
       console.error('Error submitting contact form:', error);
       setSubmitStatus('error');
+      setErrorMessage(
+        error?.message?.includes('Failed to fetch')
+          ? 'Could not reach the backend mail service. Please email abraham.zena76@gmail.com directly.'
+          : error?.message || 'Failed to send message. Please try again or contact me directly.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section className="py-20 bg-background">
+    <section id="contact-form" className="py-20 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Form Section */}
           <div>
             <div className="mb-8">
@@ -103,7 +129,7 @@ const ContactForm = () => {
                 Start Your Project
               </h2>
               <p className="text-lg text-muted-foreground">
-                Tell me about your project and I'll get back to you with a detailed proposal. 
+                Tell me about your project and I'll get back to you with a detailed proposal.
                 All information is kept confidential.
               </p>
             </div>
@@ -111,30 +137,33 @@ const ContactForm = () => {
             {submitStatus === 'success' && (
               <div className="bg-success/10 border border-success/20 rounded-lg p-4 mb-6">
                 <div className="flex items-center space-x-2">
-                  <Icon name="CheckCircle" size={20} className="text-success" />
-                  <span className="text-success font-medium">Message sent successfully! I'll get back to you within 24 hours.</span>
+                  <Icon name="CheckCircle" size={20} className="text-success flex-shrink-0" />
+                  <span className="text-success font-medium">
+                    Message sent successfully! I'll get back to you within 24 hours.
+                  </span>
                 </div>
               </div>
             )}
 
             {submitStatus === 'error' && (
               <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-6">
-                <div className="flex items-center space-x-2">
-                  <Icon name="AlertCircle" size={20} className="text-destructive" />
-                  <span className="text-destructive font-medium">Failed to send message. Please try again or contact me directly.</span>
+                <div className="flex items-start space-x-2">
+                  <Icon name="AlertCircle" size={20} className="text-destructive flex-shrink-0 mt-0.5" />
+                  <span className="text-destructive text-sm font-medium">{errorMessage}</span>
                 </div>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Input
                   label="Full Name"
                   type="text"
                   name="name"
                   placeholder="John Doe"
-                  value={formData?.name}
+                  value={formData.name}
                   onChange={handleInputChange}
+                  error={fieldErrors.name}
                   required
                 />
                 <Input
@@ -142,8 +171,9 @@ const ContactForm = () => {
                   type="email"
                   name="email"
                   placeholder="john@company.com"
-                  value={formData?.email}
+                  value={formData.email}
                   onChange={handleInputChange}
+                  error={fieldErrors.email}
                   required
                 />
               </div>
@@ -153,7 +183,7 @@ const ContactForm = () => {
                 type="text"
                 name="company"
                 placeholder="Your Company Name"
-                value={formData?.company}
+                value={formData.company}
                 onChange={handleInputChange}
               />
 
@@ -161,8 +191,9 @@ const ContactForm = () => {
                 label="Project Type"
                 placeholder="Select project type"
                 options={projectTypes}
-                value={formData?.projectType}
+                value={formData.projectType}
                 onChange={(value) => handleSelectChange('projectType', value)}
+                error={fieldErrors.projectType}
                 required
               />
 
@@ -171,31 +202,35 @@ const ContactForm = () => {
                   label="Budget Range"
                   placeholder="Select budget range"
                   options={budgetRanges}
-                  value={formData?.budget}
+                  value={formData.budget}
                   onChange={(value) => handleSelectChange('budget', value)}
                 />
                 <Select
                   label="Timeline"
                   placeholder="Select timeline"
                   options={timelines}
-                  value={formData?.timeline}
+                  value={formData.timeline}
                   onChange={(value) => handleSelectChange('timeline', value)}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Project Details
+                <label htmlFor="contact-message" className="block text-sm font-medium text-foreground mb-2">
+                  Project Details <span className="text-destructive">*</span>
                 </label>
                 <textarea
+                  id="contact-message"
                   name="message"
-                  rows={6}
+                  rows={5}
                   placeholder="Tell me about your project requirements, technical challenges, and goals..."
-                  value={formData?.message}
+                  value={formData.message}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none"
                 />
+                {fieldErrors.message && (
+                  <p className="text-sm text-destructive mt-1">{fieldErrors.message}</p>
+                )}
               </div>
 
               <Button
@@ -219,7 +254,7 @@ const ContactForm = () => {
               <h3 className="text-2xl font-bold text-foreground mb-6">
                 What Happens Next?
               </h3>
-              
+
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="bg-primary/10 text-primary w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
@@ -227,7 +262,9 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground mb-1">Initial Review</h4>
-                    <p className="text-sm text-muted-foreground">I'll review your project details and respond within 24 hours with initial thoughts and questions.</p>
+                    <p className="text-sm text-muted-foreground">
+                      I'll review your project details and respond within 24 hours with initial thoughts and questions.
+                    </p>
                   </div>
                 </div>
 
@@ -237,7 +274,9 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground mb-1">Discovery Call</h4>
-                    <p className="text-sm text-muted-foreground">We'll schedule a 30-minute call to discuss your requirements, technical challenges, and project goals in detail.</p>
+                    <p className="text-sm text-muted-foreground">
+                      We'll schedule a 30-minute call to discuss your requirements, technical challenges, and project goals in detail.
+                    </p>
                   </div>
                 </div>
 
@@ -247,7 +286,9 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground mb-1">Detailed Proposal</h4>
-                    <p className="text-sm text-muted-foreground">I'll provide a comprehensive proposal with timeline, deliverables, and technical approach within 48 hours.</p>
+                    <p className="text-sm text-muted-foreground">
+                      I'll provide a comprehensive proposal with timeline, deliverables, and technical approach within 48 hours.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -256,20 +297,20 @@ const ContactForm = () => {
                 <h4 className="font-semibold text-foreground mb-4">Why Work With Me?</h4>
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
-                    <Icon name="CheckCircle" size={16} className="text-success" />
-                    <span className="text-sm text-muted-foreground">75,000+ users served successfully</span>
+                    <Icon name="CheckCircle" size={16} className="text-success flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground">1M+ active users served across production systems</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Icon name="CheckCircle" size={16} className="text-success" />
-                    <span className="text-sm text-muted-foreground">40% reduction in manual processes</span>
+                    <Icon name="CheckCircle" size={16} className="text-success flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground">20% process optimization via workflow automation</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Icon name="CheckCircle" size={16} className="text-success" />
-                    <span className="text-sm text-muted-foreground">Production-ready, scalable solutions</span>
+                    <Icon name="CheckCircle" size={16} className="text-success flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground">25+ production backend &amp; full-stack projects delivered</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Icon name="CheckCircle" size={16} className="text-success" />
-                    <span className="text-sm text-muted-foreground">Fintech & ecommerce expertise</span>
+                    <Icon name="CheckCircle" size={16} className="text-success flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground">Fintech &amp; enterprise systems expertise</span>
                   </div>
                 </div>
               </div>

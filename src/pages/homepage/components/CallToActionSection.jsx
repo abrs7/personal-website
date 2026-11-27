@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
+import { downloadResume } from '../../../utils/api';
 
 const CallToActionSection = () => {
   const contactOptions = [
@@ -10,16 +11,18 @@ const CallToActionSection = () => {
       title: 'Email',
       description: 'Direct communication for project discussions',
       action: 'Send Email',
-      link: '/contact',
+      type: 'route',
+      link: '/contact#contact-form',
       color: 'text-conversion-accent',
       bgColor: 'bg-conversion-accent/10'
     },
     {
-      icon: 'MessageCircle',
+      icon: 'Linkedin',
       title: 'LinkedIn',
       description: 'Professional networking and opportunities',
       action: 'Connect',
-      link: '/contact',
+      type: 'external',
+      link: 'https://linkedin.com/in/abraham-asrat',
       color: 'text-trust-builder',
       bgColor: 'bg-trust-builder/10'
     },
@@ -28,45 +31,52 @@ const CallToActionSection = () => {
       title: 'Resume',
       description: 'Complete professional background and experience',
       action: 'Download',
-      link: '/contact',
+      type: 'download',
       color: 'text-cta',
       bgColor: 'bg-cta/10'
     }
   ];
 
   const achievements = [
-    'Backend systems serving 2,000,000+ users',
-    'Payment processing handling 2B+ ETB daily',
-    '40% reduction in manual processes',
-    'Microservices architecture expertise',
-    'Full-stack development capabilities'
+    'Backend systems serving 1,000,000+ active users',
+    '25+ production backend and full-stack projects delivered',
+    '20% process optimization through workflow automation',
+    'Java, Spring Boot & Apache Kafka microservices expertise',
+    'Remote-ready experience with US and global teams'
   ];
 
   return (
     <section className="py-20 bg-gradient-to-br from-background via-brand-secondary to-background-canvas relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`,
-          backgroundSize: '40px 40px'
-        }}></div>
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`,
+            backgroundSize: '40px 40px'
+          }}
+        ></div>
       </div>
+
       {/* Floating Elements */}
-      <div className="absolute top-20 left-10 text-conversion-accent opacity-20 animate-pulse">
+      <div className="absolute top-20 left-10 text-conversion-accent opacity-20 animate-pulse pointer-events-none">
         <Icon name="Code" size={32} />
       </div>
-      <div className="absolute bottom-20 right-10 text-trust-builder opacity-20 animate-bounce">
+      <div className="absolute bottom-20 right-10 text-trust-builder opacity-20 animate-bounce pointer-events-none">
         <Icon name="Zap" size={28} />
       </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-foreground mb-6">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-6">
             Ready to Build Something
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-conversion-accent to-trust-builder"> Amazing?</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-conversion-accent to-trust-builder">
+              {' '}Amazing?
+            </span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Let's collaborate on your next project. Whether you need backend architecture, 
-            full-stack development, or system optimization, I'm here to turn your ideas 
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            Let's collaborate on your next project. Whether you need backend architecture,
+            full-stack development, or system optimization, I'm here to turn your ideas
             into scalable, production-ready solutions.
           </p>
         </div>
@@ -77,9 +87,9 @@ const CallToActionSection = () => {
             <h3 className="text-2xl font-semibold text-foreground mb-6">
               What I Bring to Your Team
             </h3>
-            
+
             <div className="space-y-4 mb-8">
-              {achievements?.map((achievement, index) => (
+              {achievements.map((achievement, index) => (
                 <div key={index} className="flex items-start space-x-3">
                   <div className="flex-shrink-0 w-6 h-6 bg-success/20 rounded-full flex items-center justify-center mt-0.5">
                     <Icon name="Check" size={14} className="text-success" />
@@ -89,13 +99,13 @@ const CallToActionSection = () => {
               ))}
             </div>
 
-            <div className="bg-card border border-border rounded-lg p-6">
-              <div className="flex items-center space-x-3 mb-4">
+            <div className="bg-card border border-border rounded-xl p-6">
+              <div className="flex items-center space-x-3 mb-3">
                 <div className="w-3 h-3 bg-success rounded-full animate-pulse"></div>
                 <span className="text-success font-medium">Currently Available</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Open to full-time opportunities, contract work, and exciting project collaborations. 
+                Open to full-time opportunities, contract work, and exciting project collaborations.
                 Remote-friendly with flexible timezone availability.
               </p>
             </div>
@@ -106,34 +116,64 @@ const CallToActionSection = () => {
             <h3 className="text-2xl font-semibold text-foreground mb-6 text-center lg:text-left">
               Let's Connect
             </h3>
-            
+
             <div className="space-y-4 mb-8">
-              {contactOptions?.map((option, index) => (
+              {contactOptions.map((option, index) => (
                 <div
                   key={index}
-                  className="bg-card border border-border rounded-lg p-6 hover:shadow-brand-strong transition-brand group"
+                  className="bg-card border border-border rounded-xl p-5 hover:shadow-brand-strong transition-brand group"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center space-x-4">
-                      <div className={`p-3 rounded-lg ${option?.bgColor}`}>
-                        <Icon name={option?.icon} size={24} className={option?.color} />
+                      <div className={`p-3 rounded-lg ${option.bgColor}`}>
+                        <Icon name={option.icon} size={22} className={option.color} />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-foreground">{option?.title}</h4>
-                        <p className="text-sm text-muted-foreground">{option?.description}</p>
+                        <h4 className="font-semibold text-foreground">{option.title}</h4>
+                        <p className="text-sm text-muted-foreground">{option.description}</p>
                       </div>
                     </div>
-                    <Link to={option?.link}>
+
+                    {option.type === 'route' && (
+                      <Link to={option.link}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconName="ArrowRight"
+                          iconPosition="right"
+                          className="group-hover:text-primary"
+                        >
+                          {option.action}
+                        </Button>
+                      </Link>
+                    )}
+
+                    {option.type === 'external' && (
+                      <a href={option.link} target="_blank" rel="noopener noreferrer">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconName="ExternalLink"
+                          iconPosition="right"
+                          className="group-hover:text-primary"
+                        >
+                          {option.action}
+                        </Button>
+                      </a>
+                    )}
+
+                    {option.type === 'download' && (
                       <Button
                         variant="ghost"
                         size="sm"
-                        iconName="ArrowRight"
+                        iconName="Download"
                         iconPosition="right"
+                        onClick={downloadResume}
                         className="group-hover:text-primary"
                       >
-                        {option?.action}
+                        {option.action}
                       </Button>
-                    </Link>
+                    )}
                   </div>
                 </div>
               ))}
@@ -147,7 +187,7 @@ const CallToActionSection = () => {
                   size="lg"
                   iconName="Send"
                   iconPosition="left"
-                  className="bg-cta hover:bg-cta/90 text-white glow-cta mb-4"
+                  className="bg-cta hover:bg-cta/90 text-white glow-cta mb-3"
                 >
                   Start a Conversation
                 </Button>
@@ -160,14 +200,14 @@ const CallToActionSection = () => {
         </div>
 
         {/* Bottom Stats */}
-        <div className="mt-16 pt-12 border-t border-border">
+        <div className="mt-16 pt-10 border-t border-border">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
               <div className="text-2xl font-bold text-conversion-accent">4+</div>
               <div className="text-sm text-muted-foreground">Years Experience</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-trust-builder">20+</div>
+              <div className="text-2xl font-bold text-trust-builder">25+</div>
               <div className="text-sm text-muted-foreground">Projects Delivered</div>
             </div>
             <div>

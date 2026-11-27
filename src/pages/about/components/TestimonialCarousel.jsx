@@ -1,75 +1,45 @@
 import React, { useState, useEffect } from 'react';
 import Icon from '../../../components/AppIcon';
-import Image from '../../../components/AppImage';
 
 const TestimonialCarousel = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   const testimonials = [
-  {
-    id: 1,
-    name: "Sarah Johnson",
-    role: "Engineering Manager",
-    company: "Global Atlantic",
-    avatar: "https://images.unsplash.com/photo-1684262855358-88f296a2cfc2",
-    avatarAlt: "Professional headshot of Sarah Johnson, a confident woman with shoulder-length brown hair wearing a navy blazer, smiling warmly at camera",
-    content: `Abraham consistently delivers high-quality backend solutions that scale beautifully. His ability to translate complex business requirements into robust technical architecture is exceptional. In just one year, he reduced our manual processes by 40% and improved system reliability significantly.`,
-    rating: 5,
-    date: "October 2024"
-  },
-  {
-    id: 2,
-    name: "Michael Chen",
-    role: "Senior Full Stack Developer",
-    company: "ArifPay",
-    avatar: "https://images.unsplash.com/photo-1698072556534-40ec6e337311",
-    avatarAlt: "Professional headshot of Michael Chen, an Asian man with short black hair wearing glasses and a white collared shirt, smiling confidently",
-    content: `Working with Abraham was a game-changer for our payment processing systems. His deep understanding of fintech requirements and attention to security details helped us build APIs that now serve over 50,000 users monthly. He's the kind of engineer every startup needs.`,
-    rating: 5,
-    date: "March 2023"
-  },
-  {
-    id: 3,
-    name: "Dr. Alemayehu Tadesse",
-    role: "CTO",
-    company: "TechSolutions Ethiopia",
-    avatar: "https://images.unsplash.com/photo-1714974528889-d51109fb6ae9",
-    avatarAlt: "Professional headshot of Dr. Alemayehu Tadesse, a distinguished Ethiopian man with graying beard wearing a dark suit and tie, looking professional",
-    content: `Abraham's growth from junior to senior developer was remarkable to witness. His technical skills are matched by his leadership abilities - he mentored three junior developers while delivering 15+ client projects with 98% satisfaction. A true asset to any engineering team.`,
-    rating: 5,
-    date: "January 2022"
-  },
-  {
-    id: 4,
-    name: "Lisa Rodriguez",
-    role: "Product Manager",
-    company: "Global Atlantic",
-    avatar: "https://images.unsplash.com/photo-1726654368677-65707ed11c71",
-    avatarAlt: "Professional headshot of Lisa Rodriguez, a Hispanic woman with long dark hair wearing a burgundy blazer, smiling professionally at camera",
-    content: `Abraham bridges the gap between technical complexity and business value perfectly. He doesn't just build features - he engineers solutions that drive real business outcomes. His work on our transaction processing system directly contributed to handling 3M+ ETB daily volume.`,
-    rating: 5,
-    date: "September 2024"
-  },
-  {
-    id: 5,
-    name: "James Wilson",
-    role: "DevOps Engineer",
-    company: "ArifPay",
-    avatar: "https://images.unsplash.com/photo-1630257202782-ae7fbd64bd02",
-    avatarAlt: "Professional headshot of James Wilson, a Caucasian man with short brown hair and beard wearing a gray sweater, smiling warmly",
-    content: `Abraham's code is clean, well-documented, and production-ready. His implementation of CI/CD pipelines and comprehensive testing suites made our deployment process 50% faster and significantly more reliable. He truly understands the full software development lifecycle.`,
-    rating: 5,
-    date: "June 2023"
-  }];
-
+    {
+      id: 1,
+      name: "Bemnet Zenabu",
+      initials: "BZ",
+      role: "Co-Founder at Clearvia",
+      relationship: "Managed Abraham directly",
+      date: "October 24, 2024",
+      paragraphs: [
+        "I'm excited to recommend Abrham, an incredibly skilled Django backend developer with whom I had the pleasure of working on a multi-vendor e-commerce platform. His expertise in Django and backend development made a significant impact on the project.",
+        "Abrham's technical skills are top-notch, and he approached challenges with a proactive and solutions-oriented mindset. He played a crucial role in designing a robust architecture that allowed for smooth transactions and a seamless user experience across multiple vendors. His attention to detail and commitment to writing clean, efficient code truly set him apart.",
+        "What I appreciate most about Abrham is his collaborative spirit. He communicates effectively, always willing to share insights and support team members. His positive attitude and ability to adapt to changing requirements created a great working environment for everyone involved.",
+        "I highly recommend Abrham for any backend development projects. His talent, professionalism, and dedication will undoubtedly contribute to the success of any team he joins."
+      ]
+    },
+    {
+      id: 2,
+      name: "Yonatan T. Fikadu",
+      initials: "YF",
+      role: "Product Manager | Business Analyst | Technical Product Owner",
+      relationship: "Managed Abraham directly • Fintech & Agile Product Development",
+      date: "August 30, 2024",
+      paragraphs: [
+        "I had the pleasure of managing Abraham Asrat as a Backend Developer and he was outstanding. His expertise in Python Django, Automation, and machine learning brought remarkable improvements to our e-commerce platform, job portal, and learning management system. Abraham Asrat is not only technically skilled but also a great team player with a positive attitude. His innovative solutions and collaborative spirit made a real difference in our projects.",
+        "I highly recommend Abraham Asrat for any role requiring top-notch backend development skills."
+      ]
+    }
+  ];
 
   const nextTestimonial = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials?.length);
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials.length);
   };
 
   const prevTestimonial = () => {
-    setCurrentIndex((prevIndex) => (prevIndex - 1 + testimonials?.length) % testimonials?.length);
+    setCurrentIndex((prevIndex) => (prevIndex - 1 + testimonials.length) % testimonials.length);
   };
 
   const goToTestimonial = (index) => {
@@ -80,89 +50,82 @@ const TestimonialCarousel = () => {
   useEffect(() => {
     if (!isAutoPlaying) return;
 
-    const interval = setInterval(() => {
-      nextTestimonial();
-    }, 5000);
+    const interval = window.setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials.length);
+    }, 8000);
 
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+    return () => window.clearInterval(interval);
+  }, [isAutoPlaying, testimonials.length]);
 
-  const handleMouseEnter = () => setIsAutoPlaying(false);
-  const handleMouseLeave = () => setIsAutoPlaying(true);
+  const active = testimonials[currentIndex];
 
   return (
     <section className="py-20 bg-card">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-4">
+            <Icon name="Linkedin" size={14} />
+            <span>Verified LinkedIn Recommendations</span>
+          </div>
           <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
-            What Colleagues Say
+            What Managers &amp; Colleagues Say
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Testimonials from managers, peers, and team members who have experienced my work firsthand across different companies and projects.
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Direct recommendations from engineering leaders and product managers who managed my work firsthand.
           </p>
         </div>
 
         <div
-          className="relative bg-background border border-border rounded-2xl p-8 lg:p-12 shadow-brand"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}>
-
+          className="relative bg-background border border-border rounded-2xl p-6 sm:p-10 lg:p-12 shadow-brand"
+          onMouseEnter={() => setIsAutoPlaying(false)}
+          onMouseLeave={() => setIsAutoPlaying(true)}
+        >
           {/* Navigation Buttons */}
           <button
+            type="button"
             onClick={prevTestimonial}
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-card border border-border rounded-full flex items-center justify-center hover:bg-muted/50 transition-brand shadow-brand z-10"
-            aria-label="Previous testimonial">
-
+            className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-card border border-border rounded-full flex items-center justify-center hover:bg-muted/50 transition-brand shadow-brand z-10"
+            aria-label="Previous recommendation"
+          >
             <Icon name="ChevronLeft" size={20} className="text-muted-foreground" />
           </button>
 
           <button
+            type="button"
             onClick={nextTestimonial}
-            className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-card border border-border rounded-full flex items-center justify-center hover:bg-muted/50 transition-brand shadow-brand z-10"
-            aria-label="Next testimonial">
-
+            className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-card border border-border rounded-full flex items-center justify-center hover:bg-muted/50 transition-brand shadow-brand z-10"
+            aria-label="Next recommendation"
+          >
             <Icon name="ChevronRight" size={20} className="text-muted-foreground" />
           </button>
 
           {/* Testimonial Content */}
-          <div className="px-8 lg:px-16">
-            <div className="text-center mb-8">
-              {/* Quote Icon */}
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-6">
-                <Icon name="Quote" size={32} className="text-primary" />
+          <div className="px-8 sm:px-12">
+            <div className="text-center mb-6">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-5">
+                <Icon name="Quote" size={24} className="text-primary" />
               </div>
 
-              {/* Rating */}
-              <div className="flex justify-center space-x-1 mb-6">
-                {[...Array(testimonials?.[currentIndex]?.rating)]?.map((_, i) =>
-                <Icon key={i} name="Star" size={20} className="text-warning fill-current" />
-                )}
-              </div>
-
-              {/* Testimonial Text */}
-              <blockquote className="text-lg lg:text-xl text-foreground leading-relaxed mb-8 italic">
-                "{testimonials?.[currentIndex]?.content}"
+              <blockquote className="space-y-4 text-left sm:text-center text-base sm:text-lg text-foreground/95 leading-relaxed mb-8">
+                {active.paragraphs.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
               </blockquote>
             </div>
 
             {/* Author Info */}
-            <div className="flex items-center justify-center space-x-4">
-              <div className="w-16 h-16 rounded-full overflow-hidden bg-muted/30">
-                <Image
-                  src={testimonials?.[currentIndex]?.avatar}
-                  alt={testimonials?.[currentIndex]?.avatarAlt}
-                  className="w-full h-full object-cover" />
-
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6 border-t border-border">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg flex-shrink-0 shadow-brand">
+                {active.initials}
               </div>
-              <div className="text-left">
-                <div className="font-bold text-foreground text-lg">
-                  {testimonials?.[currentIndex]?.name}
+              <div className="text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start space-x-2">
+                  <span className="font-bold text-foreground text-lg">{active.name}</span>
+                  <Icon name="BadgeCheck" size={16} className="text-primary" />
                 </div>
-                <div className="text-muted-foreground">
-                  {testimonials?.[currentIndex]?.role}
-                </div>
-                <div className="text-primary text-sm font-medium">
-                  {testimonials?.[currentIndex]?.company} • {testimonials?.[currentIndex]?.date}
+                <div className="text-sm text-muted-foreground">{active.role}</div>
+                <div className="text-primary text-xs font-medium mt-0.5">
+                  {active.relationship} • {active.date}
                 </div>
               </div>
             </div>
@@ -170,34 +133,31 @@ const TestimonialCarousel = () => {
 
           {/* Dots Indicator */}
           <div className="flex justify-center space-x-2 mt-8">
-            {testimonials?.map((_, index) =>
-            <button
-              key={index}
-              onClick={() => goToTestimonial(index)}
-              className={`w-3 h-3 rounded-full transition-brand ${
-              index === currentIndex ?
-              'bg-primary' : 'bg-muted/50 hover:bg-muted'}`
-              }
-              aria-label={`Go to testimonial ${index + 1}`} />
-
-            )}
-          </div>
-
-          {/* Auto-play Indicator */}
-          <div className="absolute top-4 right-4">
-            <div className={`w-2 h-2 rounded-full ${isAutoPlaying ? 'bg-trust-builder animate-pulse' : 'bg-muted/50'}`}></div>
+            {testimonials.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => goToTestimonial(index)}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  index === currentIndex
+                    ? 'w-7 bg-primary'
+                    : 'w-2.5 bg-muted/60 hover:bg-muted'
+                }`}
+                aria-label={`View recommendation from ${item.name}`}
+              />
+            ))}
           </div>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-8 mt-12 text-center">
           <div>
-            <div className="text-2xl font-bold text-primary mb-1">15+</div>
+            <div className="text-2xl font-bold text-primary mb-1">25+</div>
             <div className="text-sm text-muted-foreground">Projects Delivered</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-accent mb-1">98%</div>
-            <div className="text-sm text-muted-foreground">Client Satisfaction</div>
+            <div className="text-2xl font-bold text-accent mb-1">20%</div>
+            <div className="text-sm text-muted-foreground">Process Optimization</div>
           </div>
           <div>
             <div className="text-2xl font-bold text-trust-builder mb-1">4+</div>
@@ -205,8 +165,8 @@ const TestimonialCarousel = () => {
           </div>
         </div>
       </div>
-    </section>);
-
+    </section>
+  );
 };
 
 export default TestimonialCarousel;

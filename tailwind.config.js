@@ -84,21 +84,6 @@ export default {
         'semibold': '600',
         'bold': '700'
       },
-      spacing: {
-        '0': '0px',
-        '1': '8px',
-        '1.5': '12px',
-        '2': '16px',
-        '3': '24px',
-        '4': '32px',
-        '6': '48px',
-        '8': '64px',
-        '12': '96px',
-        '16': '128px',
-        '20': '160px',
-        '24': '192px',
-        '32': '256px'
-      },
       boxShadow: {
         'brand': '0 4px 20px rgba(0, 0, 0, 0.15)',
         'brand-strong': '0 10px 15px -3px rgba(0, 0, 0, 0.1)',

@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet';
+import { useNavigate } from 'react-router-dom';
+import PageMeta from '../../components/PageMeta';
 import Header from '../../components/ui/Header';
+import Footer from '../../components/ui/Footer';
 import Icon from '../../components/AppIcon';
 import Button from '../../components/ui/Button';
 import { downloadResume } from '../../utils/api';
@@ -12,6 +14,7 @@ import SkillRadarChart from './components/SkillRadarChart';
 import SkillTimeline from './components/SkillTimeline';
 
 const Skills = () => {
+  const navigate = useNavigate();
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -350,11 +353,11 @@ const Skills = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Helmet>
-        <title>Skills Laboratory - Abraham Asrat | Interactive Skill Matrix & Technical Expertise</title>
-        <meta name="description" content="Explore Abraham Asrat's comprehensive technical skills matrix featuring backend development, full-stack technologies, and professional competencies with real-world project applications." />
-        <meta name="keywords" content="Abraham Asrat skills, technical expertise, backend development, Python, JavaScript, React, PostgreSQL, AWS, machine learning, software engineer skills" />
-      </Helmet>
+      <PageMeta
+        title="Skills Laboratory - Abraham Asrat | Interactive Skill Matrix & Technical Expertise"
+        description="Explore Abraham Asrat's comprehensive technical skills matrix featuring backend development, full-stack technologies, and professional competencies with real-world project applications."
+        keywords="Abraham Asrat skills, technical expertise, backend development, Python, JavaScript, React, PostgreSQL, AWS, machine learning, software engineer skills"
+      />
       <Header />
       <main className="pt-32 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -365,14 +368,14 @@ const Skills = () => {
               <span>Skills Laboratory</span>
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              Technical Expertise &
+              Technical Expertise &amp;
               <span className="text-primary block">Skill Mastery</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
               Comprehensive technical skills with real-world applications across fintech, e-commerce, and enterprise systems. 
               Explore interactive skill matrix with proficiency levels and project implementations.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button
                 variant="default"
                 size="lg"
@@ -388,6 +391,7 @@ const Skills = () => {
                 size="lg"
                 iconName="Mail"
                 iconPosition="left"
+                onClick={() => navigate('/contact')}
               >
                 Discuss Opportunities
               </Button>
@@ -398,7 +402,7 @@ const Skills = () => {
           <SkillStats skills={skills} />
 
           {/* View Mode Toggle */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <h2 className="text-2xl font-bold text-foreground">Skills Overview</h2>
             <div className="flex items-center space-x-2 bg-card border border-border rounded-lg p-1">
               <Button
@@ -431,7 +435,7 @@ const Skills = () => {
           {/* Conditional View Rendering */}
           {viewMode === 'radar' && <SkillRadarChart skills={skills} />}
           
-          {viewMode === 'timeline' && <SkillTimeline skills={skills} />}
+          {viewMode === 'timeline' && <SkillTimeline skills={skills} onSkillClick={handleSkillClick} />}
 
           {viewMode === 'grid' && (
             <>
@@ -531,21 +535,23 @@ const Skills = () => {
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto">
               Let's discuss how my technical expertise can contribute to your next project or team objectives.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button
                 variant="default"
                 size="lg"
                 iconName="Calendar"
                 iconPosition="left"
                 className="bg-primary hover:bg-primary/90"
+                onClick={() => navigate('/contact#schedule')}
               >
                 Schedule Discussion
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                iconName="Github"
+                iconName="Code"
                 iconPosition="left"
+                onClick={() => navigate('/projects')}
               >
                 View Projects
               </Button>
@@ -553,6 +559,7 @@ const Skills = () => {
           </div>
         </div>
       </main>
+      <Footer />
       {/* Skill Detail Modal */}
       <SkillModal
         skill={selectedSkill}

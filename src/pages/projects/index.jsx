@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Helmet } from 'react-helmet';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageMeta from '../../components/PageMeta';
 import Header from '../../components/ui/Header';
+import Footer from '../../components/ui/Footer';
 import Icon from '../../components/AppIcon';
 import Button from '../../components/ui/Button';
 import ProjectCard from './components/ProjectCard';
@@ -9,6 +11,8 @@ import ProjectModal from './components/ProjectModal';
 import GitHubStats from './components/GitHubStats';
 
 const Projects = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedTechnology, setSelectedTechnology] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
@@ -16,51 +20,51 @@ const Projects = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState('grid');
 
-  // Mock project data
   const projects = [
   {
     id: 1,
-    title: "ArifPay Payment Gateway",
+    slug: "mpesa",
+    title: "Safaricom M-PESA Super App Backend",
     category: "Fintech",
     type: "Backend API",
     status: "Live",
     rating: 4.9,
-    image: "https://images.unsplash.com/photo-1726065235209-1c99ba825cc5",
+    image: "https://res.cloudinary.com/dril6qcv0/image/upload/v1762084656/Mpesa_a8hahk.jpg",
     imageAlt: "Modern payment terminal with contactless card reader on white desk in bright office",
-    description: "Comprehensive payment processing system handling 3M+ ETB daily transactions with advanced fraud detection and multi-currency support.",
-    fullDescription: `ArifPay Payment Gateway is a robust, scalable payment processing system designed to handle high-volume financial transactions in the Ethiopian market. The system processes over 3 million ETB in daily transactions while maintaining 99.9% uptime and sub-second response times.\n\nKey technical achievements include implementing advanced fraud detection algorithms that reduced fraudulent transactions by 85%, developing a microservices architecture that supports horizontal scaling, and creating comprehensive API documentation that reduced integration time for merchants by 60%.`,
-    technologies: ["Python", "Django", "PostgreSQL", "Redis", "Docker", "AWS", "Celery", "JWT"],
-    demoUrl: "https://demo.arifpay.com",
-    githubUrl: "https://github.com/abraham/arifpay-gateway",
+    description: "Java & Spring Boot microservices powering Ethiopia's leading mobile money super app for 1M+ active users across push notifications, mini-app backends (uShop), Apache Kafka analytics, and cross-app telemetry.",
+    fullDescription: `Safaricom M-PESA Super App Backend powers Ethiopia's leading mobile money ecosystem, serving over 1 million active users with 99.9% uptime and sub-second response times.\n\nKey technical achievements include building high-throughput Java/Spring Boot microservices, event-driven analytics pipelines with Apache Kafka and PostgreSQL, GraphQL & mini-app backends (including uShop), and a cross-app event-tracking and failure-attribution platform across Kotlin, Flutter, and JS mini-apps with offline-first SDKs, Keycloak auth, Firebase Crashlytics, and automated alerting.`,
+    technologies: ["Java", "Spring Boot", "PostgreSQL", "Apache Kafka", "GraphQL", "Docker", "Kubernetes", "Keycloak"],
+    demoUrl: null,
+    githubUrl: "https://github.com/abrs7",
     metrics: [
-    { value: "3M+ ETB", label: "Daily Volume" },
-    { value: "99.9%", label: "Uptime" },
-    { value: "500ms", label: "Avg Response" }],
+    { value: "1M+", label: "Active Users" },
+    { value: "Kafka", label: "Event Pipeline" },
+    { value: "99.9%", label: "Uptime" }],
 
     detailedMetrics: [
-    { value: "3M+ ETB", label: "Daily Transaction Volume", description: "Processing millions in transactions daily" },
-    { value: "99.9%", label: "System Uptime", description: "Reliable 24/7 payment processing" },
-    { value: "500ms", label: "Average Response Time", description: "Lightning-fast transaction processing" },
-    { value: "85%", label: "Fraud Reduction", description: "Advanced ML-based fraud detection" },
-    { value: "60%", label: "Integration Time Saved", description: "Comprehensive API documentation" },
-    { value: "50+", label: "Active Merchants", description: "Growing merchant ecosystem" }],
+    { value: "1M+", label: "Active Users", description: "Serving over a million mobile money customers" },
+    { value: "99.9%", label: "System Uptime", description: "Reliable 24/7 digital channel availability" },
+    { value: "3 SDKs", label: "Cross-App Telemetry", description: "Offline-first tracking across Kotlin, Flutter & JS" },
+    { value: "Kafka", label: "Analytics Pipeline", description: "Real-time event ingestion into PostgreSQL" },
+    { value: "GraphQL", label: "Mini-App APIs", description: "Unified backend powering uShop & partner mini-apps" },
+    { value: "Keycloak", label: "Identity & Security", description: "Centralized auth & multi-channel failure alerts" }],
 
     features: [
     {
-      title: "Multi-Currency Support",
-      description: "Support for ETB, USD, and EUR with real-time exchange rates"
+      title: "High-Availability Spring Boot Services",
+      description: "Resilient microservices handling core super app workflows and push notifications"
     },
     {
-      title: "Fraud Detection",
-      description: "ML-powered fraud detection with 85% reduction in fraudulent transactions"
+      title: "Mini-App Backends & uShop",
+      description: "Scalable GraphQL and REST backends supporting partner mini-app ecosystems"
     },
     {
-      title: "API-First Design",
-      description: "RESTful APIs with comprehensive documentation and SDKs"
+      title: "Kafka + PostgreSQL Analytics",
+      description: "Apache Kafka event pipelines feeding structured real-time operational analytics"
     },
     {
-      title: "Real-time Analytics",
-      description: "Live transaction monitoring and detailed reporting dashboards"
+      title: "Cross-App Failure Attribution",
+      description: "Offline-first telemetry SDK integrated with Firebase Crashlytics and Email/SMS/MS Teams alerts"
     }],
 
     architectureDiagram: "https://images.unsplash.com/photo-1705579607707-717fb965145f",
@@ -72,15 +76,15 @@ const Projects = () => {
     },
     {
       component: "Payment Service",
-      description: "Core payment processing logic with transaction state management"
+      description: "Core payment processing logic with strict transaction state management"
     },
     {
-      component: "Fraud Detection Engine",
-      description: "ML-based fraud detection using real-time transaction analysis"
+      component: "Event Streaming (Kafka)",
+      description: "Asynchronous settlement, auditing, and real-time fraud evaluation"
     },
     {
       component: "Notification Service",
-      description: "Handles webhooks, SMS, and email notifications for transaction events"
+      description: "Handles webhooks, SMS, and push notifications for transaction events"
     }],
 
     codeSnippets: [
@@ -105,21 +109,22 @@ def process_payment(request):
 
     businessImpact: [
     {
-      title: "Revenue Growth",
-      description: "Enabled 300% increase in merchant transaction volume"
+      title: "Scale & Reliability",
+      description: "Supports 1M+ active users across core digital channels at 99.9% uptime"
     },
     {
-      title: "Cost Reduction",
-      description: "Reduced payment processing costs by 40% through optimization"
+      title: "Faster Incident Resolution",
+      description: "Automated failure attribution and multi-channel alerting across Kotlin, Flutter & JS mini-apps"
     },
     {
-      title: "Market Expansion",
-      description: "Facilitated entry into new Ethiopian fintech market segments"
+      title: "Ecosystem Expansion",
+      description: "Accelerated partner mini-app integrations including uShop across Ethiopian fintech segments"
     }]
 
   },
   {
     id: 2,
+    slug: "ml-recommendations",
     title: "ML Recommendation Engine",
     category: "Machine Learning",
     type: "Data Science",
@@ -131,7 +136,7 @@ def process_payment(request):
     fullDescription: `ML Recommendation Engine is a sophisticated machine learning system that leverages collaborative filtering, content-based filtering, and deep learning techniques to provide personalized recommendations. The system processes user behavior data in real-time to deliver highly relevant suggestions.\n\nThe engine has achieved a 40% improvement in user engagement metrics and a 25% increase in conversion rates. It handles over 100,000 recommendation requests per minute with sub-100ms latency.`,
     technologies: ["Python", "TensorFlow", "Scikit-learn", "Apache Kafka", "MongoDB", "FastAPI", "Docker", "Kubernetes"],
     demoUrl: "https://demo.ml-recommendations.com",
-    githubUrl: "https://github.com/abraham/ml-recommendation-engine",
+    githubUrl: "https://github.com/abrs7",
     metrics: [
     { value: "40%", label: "Engagement ↑" },
     { value: "100K", label: "Req/Min" },
@@ -218,30 +223,31 @@ def process_payment(request):
   },
   {
     id: 3,
+    slug: "automation",
     title: "Workflow Automation Platform",
     category: "Enterprise Software",
-    type: "Full Stack",
-    status: "In Development",
+    type: "Backend API",
+    status: "Live",
     rating: 4.8,
-    image: "https://images.unsplash.com/photo-1666281466426-ec647f53107a",
+    image: "https://res.cloudinary.com/dril6qcv0/image/upload/v1762084656/GAFG_vzf2vi.png",
     imageAlt: "Business workflow automation dashboard on laptop screen showing process diagrams and task management interface",
-    description: "Enterprise workflow automation system reducing manual interventions by 40% and serving 75,000+ users with intelligent process orchestration.",
-    fullDescription: `Workflow Automation Platform is a comprehensive enterprise solution designed to streamline business processes through intelligent automation. The platform serves over 75,000 users and has successfully reduced manual interventions by 40% across various business workflows.\n\nThe system features a visual workflow designer, real-time monitoring, and advanced analytics. It integrates with over 50 third-party services and supports complex business logic with conditional branching, parallel processing, and error handling.`,
-    technologies: ["React", "Node.js", "Express", "MongoDB", "Redis", "Docker", "Kubernetes", "GraphQL"],
-    demoUrl: "https://demo.workflow-platform.com",
-    githubUrl: "https://github.com/abraham/workflow-automation",
+    description: "Control-M & AWS Batch orchestration automating 65+ critical financial jobs with 20% process optimization and 99.9% reliability.",
+    fullDescription: `Enterprise Workflow Automation solution built for US financial services operations at Global Atlantic Financial Group. Automated 65+ mission-critical batch jobs using BMC Control-M and AWS Batch, achieving 20% process optimization and 99.9% uptime.\n\nThe solution includes dependency-aware scheduling, automated retry handling, proactive SLA alerting, and comprehensive runbooks across distributed cloud infrastructure.`,
+    technologies: ["Control-M", "AWS Batch", "Python", "Docker", "CloudWatch", "Linux"],
+    demoUrl: null,
+    githubUrl: "https://github.com/abrs7",
     metrics: [
-    { value: "75K+", label: "Active Users" },
-    { value: "40%", label: "Manual ↓" },
-    { value: "50+", label: "Integrations" }],
+    { value: "65+", label: "Batch Jobs" },
+    { value: "20%", label: "Optimized" },
+    { value: "99.9%", label: "Uptime" }],
 
     detailedMetrics: [
-    { value: "75K+", label: "Active Users", description: "Large enterprise user base" },
-    { value: "40%", label: "Manual Reduction", description: "Significant automation impact" },
-    { value: "50+", label: "Third-party Integrations", description: "Extensive ecosystem connectivity" },
-    { value: "99.5%", label: "Workflow Success Rate", description: "Reliable process execution" },
-    { value: "2.5s", label: "Average Response Time", description: "Fast workflow processing" },
-    { value: "10K+", label: "Workflows Created", description: "Diverse automation scenarios" }],
+    { value: "65+", label: "Automated Jobs", description: "Critical financial batch workflows orchestrated" },
+    { value: "20%", label: "Process Optimization", description: "Streamlined operations & reduced manual effort" },
+    { value: "99.9%", label: "Pipeline Uptime", description: "Reliable scheduled execution & SLA tracking" },
+    { value: "AWS", label: "Cloud Batch", description: "Hybrid Control-M and AWS Batch integration" },
+    { value: "24/7", label: "Alerting", description: "Proactive failure escalation and recovery" },
+    { value: "US", label: "Remote Delivery", description: "Cross-timezone US financial services collaboration" }],
 
     features: [
     {
@@ -305,20 +311,21 @@ def process_payment(request):
     businessImpact: [
     {
       title: "Process Efficiency",
-      description: "40% reduction in manual interventions across business processes"
+      description: "20% process optimization across automated enterprise batch workflows"
     },
     {
-      title: "Cost Savings",
-      description: "Estimated $2M annual savings through automation"
+      title: "Operational Reliability",
+      description: "99.9% uptime across 65+ critical financial batch jobs"
     },
     {
-      title: "Scalability",
-      description: "Platform scales to support 75,000+ concurrent users"
+      title: "Cloud Integration",
+      description: "Seamless hybrid orchestration bridging Control-M with AWS Batch"
     }]
 
   },
   {
     id: 4,
+    slug: "analytics",
     title: "Real-time Analytics Dashboard",
     category: "Data Visualization",
     type: "Frontend",
@@ -330,7 +337,7 @@ def process_payment(request):
     fullDescription: `Real-time Analytics Dashboard is a comprehensive data visualization platform that provides instant insights into business metrics and KPIs. The dashboard processes millions of data points in real-time and presents them through interactive charts, graphs, and custom visualizations.\n\nThe platform supports custom dashboard creation, automated reporting, and advanced filtering capabilities. It integrates with multiple data sources and provides role-based access to different analytics views.`,
     technologies: ["React", "D3.js", "TypeScript", "WebSocket", "Chart.js", "Tailwind CSS", "Vite", "Zustand"],
     demoUrl: "https://demo.analytics-dashboard.com",
-    githubUrl: "https://github.com/abraham/analytics-dashboard",
+    githubUrl: "https://github.com/abrs7",
     metrics: [
     { value: "1M+", label: "Data Points" },
     { value: "Real-time", label: "Updates" },
@@ -424,6 +431,7 @@ def process_payment(request):
   },
   {
     id: 5,
+    slug: "microservices",
     title: "E-commerce Microservices",
     category: "E-commerce",
     type: "Backend API",
@@ -435,7 +443,7 @@ def process_payment(request):
     fullDescription: `E-commerce Microservices platform is a comprehensive backend solution designed to handle high-volume e-commerce operations. The system is built using microservices architecture with independent services for user management, product catalog, inventory, orders, payments, and notifications.\n\nThe platform handles over 10,000 concurrent users and processes thousands of orders daily with 99.9% uptime. It features advanced inventory management, real-time stock updates, and automated order fulfillment workflows.`,
     technologies: ["Java", "Spring Boot", "PostgreSQL", "Apache Kafka", "Redis", "Docker", "Kubernetes", "Elasticsearch"],
     demoUrl: "https://demo.ecommerce-api.com",
-    githubUrl: "https://github.com/abraham/ecommerce-microservices",
+    githubUrl: "https://github.com/abrs7",
     metrics: [
     { value: "10K+", label: "Concurrent Users" },
     { value: "99.9%", label: "Uptime" },
@@ -543,6 +551,17 @@ public class OrderController {
     });
   }, [selectedCategory, selectedTechnology, selectedStatus]);
 
+  // Open matching project modal when navigated with a hash (e.g. /projects#mpesa)
+  useEffect(() => {
+    if (!location.hash) return;
+    const slug = location.hash.replace('#', '');
+    const matched = projects.find((p) => p.slug === slug);
+    if (matched) {
+      setSelectedProject(matched);
+      setIsModalOpen(true);
+    }
+  }, [location.hash]);
+
   const handleClearFilters = () => {
     setSelectedCategory('All');
     setSelectedTechnology('All');
@@ -551,13 +570,13 @@ public class OrderController {
 
   const handleViewDemo = (project) => {
     if (project?.demoUrl) {
-      window.open(project?.demoUrl, '_blank');
+      window.open(project?.demoUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
   const handleViewCode = (project) => {
     if (project?.githubUrl) {
-      window.open(project?.githubUrl, '_blank');
+      window.open(project?.githubUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -573,11 +592,11 @@ public class OrderController {
 
   return (
     <div className="min-h-screen bg-background">
-      <Helmet>
-        <title>Projects - Abraham Asrat | Software Engineer Portfolio</title>
-        <meta name="description" content="Explore Abraham Asrat's portfolio of software engineering projects including fintech solutions, ML systems, and enterprise applications with live demos and technical details." />
-        <meta name="keywords" content="software engineer projects, fintech development, machine learning, microservices, full stack development, Abraham Asrat portfolio" />
-      </Helmet>
+      <PageMeta
+        title="Projects - Abraham Asrat | Software Engineer Portfolio"
+        description="Explore Abraham Asrat's portfolio of software engineering projects including fintech solutions, ML systems, and enterprise applications with technical architecture and impact metrics."
+        keywords="software engineer projects, fintech development, machine learning, microservices, full stack development, Abraham Asrat portfolio"
+      />
       <Header />
       <main className="pt-32 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -590,23 +609,23 @@ public class OrderController {
             <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
               Project <span className="text-primary">Portfolio</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-              Explore my collection of software engineering projects, from fintech solutions processing millions in transactions to ML systems serving thousands of users. Each project demonstrates technical excellence and real-world impact.
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+              Explore my collection of software engineering projects, from fintech super app backends and event-driven analytics pipelines to enterprise workflow automation and multi-vendor e-commerce platforms.
             </p>
             
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto">
               <div className="text-center">
-                <div className="text-2xl font-bold text-primary">{projects?.length}</div>
-                <div className="text-sm text-muted-foreground">Projects</div>
+                <div className="text-2xl font-bold text-primary">25+</div>
+                <div className="text-sm text-muted-foreground">Projects Delivered</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-success">75K+</div>
+                <div className="text-2xl font-bold text-success">1M+</div>
                 <div className="text-sm text-muted-foreground">Users Served</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-warning">3M+ ETB</div>
-                <div className="text-sm text-muted-foreground">Daily Volume</div>
+                <div className="text-2xl font-bold text-warning">20%</div>
+                <div className="text-sm text-muted-foreground">Process Optimization</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-accent">99.9%</div>
@@ -713,22 +732,30 @@ public class OrderController {
                 size="lg"
                 iconName="Mail"
                 iconPosition="left"
-                className="bg-cta hover:bg-cta/90 text-white">
-
+                className="bg-cta hover:bg-cta/90 text-white"
+                onClick={() => navigate('/contact#contact-form')}
+              >
                 Start a Project
               </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                iconName="Github"
-                iconPosition="left">
-
-                View All Code
-              </Button>
+              <a
+                href="https://github.com/abrs7"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button
+                  variant="outline"
+                  size="lg"
+                  iconName="Github"
+                  iconPosition="left"
+                >
+                  View All Code
+                </Button>
+              </a>
             </div>
           </div>
         </div>
       </main>
+      <Footer />
       {/* Project Modal */}
       <ProjectModal
         project={selectedProject}

@@ -1,22 +1,22 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 
-const ExperienceFilters = ({ onFilterChange }) => {
-  const [activeFilters, setActiveFilters] = useState({
+const ExperienceFilters = ({ filters, onFilterChange }) => {
+  const activeFilters = filters || {
     technology: 'all',
     industry: 'all',
     impact: 'all'
-  });
+  };
 
   const filterOptions = {
     technology: [
       { value: 'all', label: 'All Technologies', icon: 'Code' },
-      { value: 'python', label: 'Python/Django', icon: 'Code2' },
-      { value: 'javascript', label: 'JavaScript/Node.js', icon: 'Zap' },
-      { value: 'react', label: 'React/Frontend', icon: 'Monitor' },
-      { value: 'database', label: 'Database Systems', icon: 'Database' },
-      { value: 'cloud', label: 'Cloud/DevOps', icon: 'Cloud' }
+      { value: 'java', label: 'Java / Spring Boot', icon: 'Coffee' },
+      { value: 'python', label: 'Python / Django', icon: 'Code2' },
+      { value: 'javascript', label: 'JavaScript / Node.js', icon: 'Zap' },
+      { value: 'database', label: 'Database / Kafka', icon: 'Database' },
+      { value: 'cloud', label: 'Cloud / DevOps', icon: 'Cloud' }
     ],
     industry: [
       { value: 'all', label: 'All Industries', icon: 'Building' },
@@ -37,7 +37,6 @@ const ExperienceFilters = ({ onFilterChange }) => {
       ...activeFilters,
       [category]: value
     };
-    setActiveFilters(newFilters);
     onFilterChange(newFilters);
   };
 
@@ -47,7 +46,6 @@ const ExperienceFilters = ({ onFilterChange }) => {
       industry: 'all',
       impact: 'all'
     };
-    setActiveFilters(clearedFilters);
     onFilterChange(clearedFilters);
   };
 

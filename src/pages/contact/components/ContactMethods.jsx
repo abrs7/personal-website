@@ -8,10 +8,10 @@ const ContactMethods = () => {
       id: 1,
       title: "Email",
       description: "Best for detailed project discussions and formal inquiries",
-      value: "abraham.asrat@email.com",
+      value: "abraham.zena76@gmail.com",
       icon: "Mail",
       action: "Send Email",
-      href: "mailto:abraham.asrat@email.com",
+      href: "mailto:abraham.zena76@gmail.com",
       color: "text-primary",
       bgColor: "bg-primary/10",
       borderColor: "border-primary/20"
@@ -30,37 +30,38 @@ const ContactMethods = () => {
     },
     {
       id: 3,
-      title: "Phone",
-      description: "Quick discussions and urgent project matters",
-      value: "+1 (555) 123-4567",
-      icon: "Phone",
-      action: "Call Now",
-      href: "tel:+15551234567",
-      color: "text-accent",
-      bgColor: "bg-accent/10",
-      borderColor: "border-accent/20"
+      title: "GitHub",
+      description: "Code collaboration and technical discussions",
+      value: "github.com/abrs7",
+      icon: "Github",
+      action: "View Profile",
+      href: "https://github.com/abrs7",
+      color: "text-foreground",
+      bgColor: "bg-muted/40",
+      borderColor: "border-border"
     },
     {
       id: 4,
-      title: "GitHub",
-      description: "Code collaboration and technical discussions",
-      value: "github.com/abraham-asrat",
-      icon: "Github",
-      action: "View Profile",
-      href: "https://github.com/abraham-asrat",
-      color: "text-muted-foreground",
-      bgColor: "bg-muted/10",
-      borderColor: "border-muted/20"
+      title: "Schedule a Call",
+      description: "Book a 30–60 minute video consultation directly",
+      value: "Google Meet / Zoom",
+      icon: "Calendar",
+      action: "Pick a Time",
+      href: "#schedule",
+      color: "text-accent",
+      bgColor: "bg-accent/10",
+      borderColor: "border-accent/20"
     }
   ];
 
   const handleContactClick = (method) => {
-    if (method?.href?.startsWith('mailto:')) {
-      window.location.href = method?.href;
-    } else if (method?.href?.startsWith('tel:')) {
-      window.location.href = method?.href;
+    if (method.href.startsWith('#')) {
+      const el = document.getElementById(method.href.slice(1));
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else if (method.href.startsWith('mailto:') || method.href.startsWith('tel:')) {
+      window.location.href = method.href;
     } else {
-      window.open(method?.href, '_blank', 'noopener,noreferrer');
+      window.open(method.href, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -72,43 +73,43 @@ const ContactMethods = () => {
             Multiple Ways to Connect
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Choose your preferred communication method. I'm responsive across all channels 
+            Choose your preferred communication method. I'm responsive across all channels
             and committed to getting back to you within 24 hours.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {contactMethods?.map((method) => (
+          {contactMethods.map((method) => (
             <div
-              key={method?.id}
-              className={`group relative bg-card border ${method?.borderColor} rounded-xl p-6 hover:shadow-brand transition-brand cursor-pointer`}
+              key={method.id}
+              className={`group relative bg-card border ${method.borderColor} rounded-xl p-6 hover:shadow-brand transition-brand cursor-pointer flex flex-col`}
               onClick={() => handleContactClick(method)}
             >
               {/* Icon */}
-              <div className={`${method?.bgColor} ${method?.color} w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-brand`}>
-                <Icon name={method?.icon} size={24} />
+              <div className={`${method.bgColor} ${method.color} w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-brand`}>
+                <Icon name={method.icon} size={24} />
               </div>
 
               {/* Content */}
               <h3 className="text-lg font-semibold text-foreground mb-2">
-                {method?.title}
+                {method.title}
               </h3>
-              <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-                {method?.description}
+              <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1">
+                {method.description}
               </p>
-              <p className={`text-sm font-medium ${method?.color} mb-4 break-all`}>
-                {method?.value}
+              <p className={`text-sm font-medium ${method.color} mb-4 break-all`}>
+                {method.value}
               </p>
 
               {/* Action Button */}
               <Button
                 variant="ghost"
                 size="sm"
-                iconName="ExternalLink"
+                iconName={method.href.startsWith('#') ? 'ArrowDown' : 'ExternalLink'}
                 iconPosition="right"
-                className={`w-full ${method?.color} hover:${method?.bgColor} group-hover:glow-accent`}
+                className={`w-full ${method.color}`}
               >
-                {method?.action}
+                {method.action}
               </Button>
 
               {/* Hover Effect */}
@@ -129,7 +130,7 @@ const ContactMethods = () => {
               <div className="text-center">
                 <Icon name="Globe" size={24} className="text-accent mx-auto mb-2" />
                 <h4 className="font-semibold text-foreground mb-1">Timezone</h4>
-                <p className="text-sm text-muted-foreground">EST (UTC-5)</p>
+                <p className="text-sm text-muted-foreground">EAT (UTC+3) • Flexible global hours</p>
               </div>
               <div className="text-center">
                 <Icon name="Languages" size={24} className="text-success mx-auto mb-2" />

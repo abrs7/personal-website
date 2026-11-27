@@ -8,14 +8,14 @@ const FeaturedProjectsSection = () => {
   const featuredProjects = [
   {
     id: 1,
-    title: 'Safaricom M-Pesa Fintech',
-    description: 'Empowering Ethiopia’s leading mobile money platform with 2M+ active users and daily transactions exceeding 2B ETB, featuring an advanced back-office system for seamless mini-app and transaction management.',
+    title: 'Safaricom M-PESA Super App Backend',
+    description: 'Java & Spring Boot microservices powering Ethiopia’s leading mobile money super app for 1M+ active users across back-office, push notifications, mini-apps, and Kafka analytics.',
     image: "https://res.cloudinary.com/dril6qcv0/image/upload/v1762084656/Mpesa_a8hahk.jpg",
     imageAlt: 'Modern payment terminal with contactless card reader on white desk in bright office setting',
-    technologies: ['Java', 'SpringBoot', 'PostgreSQL', 'Redis', 'Kafka', 'Docker', 'Jenkins'],
+    technologies: ['Java', 'Spring Boot', 'PostgreSQL', 'Redis', 'Kafka', 'Docker', 'Kubernetes'],
     metrics: {
-      users: '2M+',
-      transactions: '2B+ ETB',
+      users: '1M+',
+      stack: 'Spring Boot',
       uptime: '99.9%'
     },
     category: 'Fintech',
@@ -25,14 +25,14 @@ const FeaturedProjectsSection = () => {
   {
     id: 2,
     title: 'Workflow Automation System',
-    description: 'Developed Control-M automation solutions streamlining business workflows and reducing operational costs by over 65% compared to previous methods.                                                             ',
+    description: 'Automated 65+ critical financial batch jobs using Control-M orchestration and AWS Batch, improving operational reliability and reducing manual overhead.',
     image: "https://res.cloudinary.com/dril6qcv0/image/upload/v1762084656/GAFG_vzf2vi.png",
     imageAlt: 'Robotic process automation dashboard showing workflow diagrams and performance metrics on multiple monitors',
-    technologies: ['Python', 'AWS', 'MongoDB', 'Docker', 'Terraform'],
+    technologies: ['Control-M', 'AWS Batch', 'Python', 'CloudWatch', 'Docker'],
     metrics: {
-      efficiency: '40%',
-      processes: '25+',
-      savings: '$50K+'
+      efficiency: '20%',
+      jobs: '65+',
+      uptime: '99.9%'
     },
     category: 'Enterprise',
     status: 'Production',
@@ -41,7 +41,7 @@ const FeaturedProjectsSection = () => {
   {
     id: 3,
     title: 'Microservices Architecture',
-    description: 'Scalable microservices ecosystem supporting multiple applications with service mesh, API gateway, and comprehensive monitoring.                                                                                ',
+    description: 'Scalable microservices ecosystem supporting multiple applications with service mesh, API gateway, and comprehensive monitoring.',
     image: "https://images.unsplash.com/photo-1644088379091-d574269d422f",
     imageAlt: 'Network diagram visualization showing interconnected nodes and data flow patterns on dark background',
     technologies: ['Python', 'FastAPI', 'Kubernetes', 'PostgreSQL', 'Prometheus'],

@@ -6,41 +6,41 @@ const ExperienceStats = () => {
     {
       id: 1,
       icon: "Users",
-      value: "75,000+",
+      value: "1M+",
       label: "Users Served",
-      description: "Active users across fintech platforms",
+      description: "Active users across M-PESA & commerce platforms",
       color: "text-primary"
     },
     {
       id: 2,
-      icon: "DollarSign",
-      value: "3M+ ETB",
-      label: "Daily Transactions",
-      description: "Transaction volume processed daily",
+      icon: "Briefcase",
+      value: "25+",
+      label: "Projects Delivered",
+      description: "Production backend & full-stack systems",
       color: "text-success"
     },
     {
       id: 3,
-      icon: "TrendingDown",
-      value: "40%",
-      label: "Efficiency Gain",
-      description: "Reduction in manual interventions",
+      icon: "TrendingUp",
+      value: "20%",
+      label: "Process Optimization",
+      description: "Streamlined workflows & reduced manual overhead",
       color: "text-warning"
     },
     {
       id: 4,
       icon: "Calendar",
-      value: "5+ Years",
+      value: "4+ Years",
       label: "Experience",
-      description: "Professional software development",
+      description: "Professional software & backend engineering",
       color: "text-accent"
     },
     {
       id: 5,
       icon: "Building",
-      value: "3",
-      label: "Companies",
-      description: "Successful tenure across organizations",
+      value: "6",
+      label: "Organizations",
+      description: "Fintech, enterprise, e-commerce & ML teams",
       color: "text-conversion-accent"
     },
     {
@@ -48,7 +48,7 @@ const ExperienceStats = () => {
       icon: "Award",
       value: "99.9%",
       label: "System Uptime",
-      description: "Reliability across deployed systems",
+      description: "Reliability across critical production services",
       color: "text-trust-builder"
     }
   ];
@@ -61,10 +61,10 @@ const ExperienceStats = () => {
           className="bg-card border border-border rounded-xl p-6 hover:shadow-brand transition-brand group"
         >
           <div className="flex items-center space-x-4">
-            <div className={`p-3 rounded-lg bg-muted/50 group-hover:bg-muted transition-brand`}>
-              <Icon 
-                name={stat?.icon} 
-                size={24} 
+            <div className="p-3 rounded-lg bg-muted/50 group-hover:bg-muted transition-brand">
+              <Icon
+                name={stat?.icon}
+                size={24}
                 className={stat?.color}
               />
             </div>

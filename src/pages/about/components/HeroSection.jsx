@@ -1,11 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import Image from '../../../components/AppImage';
 import Button from '../../../components/ui/Button';
 import { downloadResume } from '../../../utils/api';
 
 const HeroSection = () => {
+  const navigate = useNavigate();
+
   return (
-    <section className="relative bg-background-canvas py-20 lg:py-32 overflow-hidden">
+    <section className="relative bg-background-canvas py-16 lg:py-24 overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20"></div>
@@ -13,23 +16,23 @@ const HeroSection = () => {
       </div>
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Content */}
           <div className="order-2 lg:order-1">
             <div className="inline-flex items-center px-4 py-2 bg-primary/10 border border-primary/20 rounded-full text-sm font-medium text-primary mb-6">
               <div className="w-2 h-2 bg-primary rounded-full mr-2 animate-pulse"></div>
-              Available for new opportunities
+              Senior Backend Engineer • Java &amp; Spring Boot • Fintech &amp; Payments
             </div>
-            
+
             <h1 className="text-4xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
               Building Systems That
               <span className="block text-transparent bg-gradient-to-r from-primary via-accent to-trust-builder bg-clip-text">
-                Scale & Impact
+                Scale &amp; Perform
               </span>
             </h1>
-            
-            <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-              Backend Engineer & Full-Stack Developer with 4+ years of experience engineering solutions that serve 75,000+ users and process millions in daily transactions. I bridge the gap between complex technical systems and tangible business outcomes.
+
+            <p className="text-lg sm:text-xl text-muted-foreground mb-8 leading-relaxed">
+              Senior Backend Engineer with 4+ years of experience building and running payment and commerce systems in production, with Java and Spring Boot as my primary stack. At Safaricom Ethiopia, I own backend services behind the M-PESA super app serving 1M+ active users across back-office, notifications, mini-apps, and analytics pipelines. Known for turning slow APIs, flaky batch jobs, and hard-to-trace failures into measurable reliability and performance wins.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
@@ -48,25 +51,26 @@ const HeroSection = () => {
                 size="lg"
                 iconName="Mail"
                 iconPosition="left"
-                className="border-primary text-primary hover:bg-primary/10">
-
+                className="border-primary text-primary hover:bg-primary/10"
+                onClick={() => navigate('/contact')}
+              >
                 Get In Touch
               </Button>
             </div>
 
             {/* Quick Stats */}
             <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border">
-              <div className="text-center">
+              <div className="text-center sm:text-left">
                 <div className="text-2xl font-bold text-primary">1M+</div>
                 <div className="text-sm text-muted-foreground">Users Served</div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-accent">2B+ ETB</div>
-                <div className="text-sm text-muted-foreground">Daily Transactions</div>
+              <div className="text-center sm:text-left">
+                <div className="text-2xl font-bold text-accent">25+</div>
+                <div className="text-sm text-muted-foreground">Projects Delivered</div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-trust-builder">40%</div>
-                <div className="text-sm text-muted-foreground">Process Reduction</div>
+              <div className="text-center sm:text-left">
+                <div className="text-2xl font-bold text-trust-builder">20%</div>
+                <div className="text-sm text-muted-foreground">Process Optimization</div>
               </div>
             </div>
           </div>
@@ -74,24 +78,24 @@ const HeroSection = () => {
           {/* Profile Image */}
           <div className="order-1 lg:order-2 flex justify-center lg:justify-end">
             <div className="relative">
-              <div className="w-80 h-80 lg:w-96 lg:h-96 rounded-2xl overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20 p-1">
+              <div className="w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-2xl overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20 p-1">
                 <div className="w-full h-full rounded-2xl overflow-hidden bg-card">
                   <Image
                     src="https://res.cloudinary.com/dril6qcv0/image/upload/v1762085838/Gemini_Generated_Image_815dsr815dsr815d_mkearc.png"
-                    alt="Professional headshot of Abraham Asrat, a confident software engineer with short dark hair wearing a navy blue suit, smiling at camera against modern office background"
-                    className="w-full h-full object-cover" />
-
+                    alt="Professional headshot of Abraham Asrat, Senior Backend Engineer"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
-              
+
               {/* Floating Elements */}
               <div className="absolute -top-4 -right-4 bg-card border border-border rounded-lg p-3 shadow-brand animate-bounce">
                 <div className="flex items-center space-x-2">
                   <div className="w-3 h-3 bg-trust-builder rounded-full"></div>
-                  <span className="text-sm font-medium text-foreground">Active</span>
+                  <span className="text-sm font-medium text-foreground">Open to Remote</span>
                 </div>
               </div>
-              
+
               <div className="absolute -bottom-4 -left-4 bg-card border border-border rounded-lg p-3 shadow-brand">
                 <div className="flex items-center space-x-2">
                   <div className="text-sm font-bold text-primary">4+</div>
@@ -102,8 +106,8 @@ const HeroSection = () => {
           </div>
         </div>
       </div>
-    </section>);
-
+    </section>
+  );
 };
 
 export default HeroSection;
