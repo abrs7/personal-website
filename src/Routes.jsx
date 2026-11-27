@@ -9,6 +9,7 @@ import Skills from './pages/skills';
 import Projects from './pages/projects';
 import About from './pages/about';
 import Homepage from './pages/homepage';
+import AdminPage from './pages/admin';
 
 const Routes = () => {
   const basename = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
@@ -25,6 +26,7 @@ const Routes = () => {
           <Route path="/projects" element={<Projects />} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<NotFound />} />
         </RouterRoutes>
       </ErrorBoundary>

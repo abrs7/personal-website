@@ -1,5 +1,6 @@
 // API configuration and utilities
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const ADMIN_TOKEN_KEY = 'portfolio_admin_token';
 
 const showNotice = (message, type = 'info') => {
   if (typeof document === 'undefined') return;
@@ -41,6 +42,29 @@ const triggerBlobDownload = (blob, filename = 'Abraham_Asrat_Resume.pdf') => {
   link.click();
   document.body.removeChild(link);
   window.URL.revokeObjectURL(url);
+};
+
+const parseApiResponse = async (response) => {
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    if (response.status === 422 && data?.errors) {
+      const errorMessages = data.errors
+        .map((err) => `${err.field}: ${err.message}`)
+        .join(', ');
+      throw new Error(errorMessages || data.detail || 'Validation error');
+    }
+    const err = new Error(data?.detail || `Request failed (${response.status})`);
+    err.status = response.status;
+    throw err;
+  }
+
+  return data;
 };
 
 /**
@@ -90,42 +114,155 @@ export const downloadResume = async () => {
  * Send contact form email via API
  */
 export const sendContactEmail = async (formData) => {
+  const cleanedData = {
+    name: formData.name?.trim() || '',
+    email: formData.email?.trim() || '',
+    company: formData.company?.trim() || null,
+    projectType: formData.projectType || '',
+    budget: formData.budget || null,
+    timeline: formData.timeline || null,
+    message: formData.message?.trim() || '',
+  };
+
+  const response = await fetch(`${API_BASE_URL}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cleanedData),
+  });
+
+  return parseApiResponse(response);
+};
+
+/**
+ * Public portfolio data (used by About & Experience pages with static fallback)
+ */
+export const fetchPortfolioData = async () => {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 3500);
   try {
-    const cleanedData = {
-      name: formData.name?.trim() || '',
-      email: formData.email?.trim() || '',
-      company: formData.company?.trim() || null,
-      projectType: formData.projectType || '',
-      budget: formData.budget || null,
-      timeline: formData.timeline || null,
-      message: formData.message?.trim() || '',
-    };
-
-    const response = await fetch(`${API_BASE_URL}/api/contact`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(cleanedData),
+    const response = await fetch(`${API_BASE_URL}/api/portfolio`, {
+      method: 'GET',
+      signal: controller.signal,
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      if (response.status === 422 && data.errors) {
-        const errorMessages = data.errors
-          .map((err) => `${err.field}: ${err.message}`)
-          .join(', ');
-        throw new Error(errorMessages || data.detail || 'Validation error');
-      }
-      throw new Error(data.detail || 'Failed to send email');
-    }
-
-    return data;
-  } catch (error) {
-    console.error('Error sending contact email:', error);
-    throw error;
+    return await parseApiResponse(response);
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 };
 
-export { API_BASE_URL };
+// ---------------------------------------------------------------------------
+// Admin Authentication & CRUD API Helpers
+// ---------------------------------------------------------------------------
+export const getAdminToken = () => {
+  try {
+    return window.sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+};
+
+export const setAdminToken = (token) => {
+  try {
+    if (token) {
+      window.sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+};
+
+export const adminLogin = async (username, password) => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await parseApiResponse(response);
+  if (data?.token) {
+    setAdminToken(data.token);
+  }
+  return data;
+};
+
+export const adminLogout = () => {
+  setAdminToken('');
+};
+
+const adminFetch = async (path, options = {}) => {
+  const token = getAdminToken();
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {}),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+  });
+
+  if (response.status === 401) {
+    setAdminToken('');
+  }
+  return parseApiResponse(response);
+};
+
+export const adminVerifySession = () => adminFetch('/api/auth/me', { method: 'GET' });
+
+// Work Experience CRUD
+export const adminCreateExperience = (payload) =>
+  adminFetch('/api/admin/work-experience', { method: 'POST', body: JSON.stringify(payload) });
+
+export const adminUpdateExperience = (id, payload) =>
+  adminFetch(`/api/admin/work-experience/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+
+export const adminDeleteExperience = (id) =>
+  adminFetch(`/api/admin/work-experience/${id}`, { method: 'DELETE' });
+
+// Education / Schools CRUD
+export const adminCreateEducation = (payload) =>
+  adminFetch('/api/admin/education', { method: 'POST', body: JSON.stringify(payload) });
+
+export const adminUpdateEducation = (id, payload) =>
+  adminFetch(`/api/admin/education/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+
+export const adminDeleteEducation = (id) =>
+  adminFetch(`/api/admin/education/${id}`, { method: 'DELETE' });
+
+// Certificates CRUD
+export const adminCreateCertificate = (payload) =>
+  adminFetch('/api/admin/certificates', { method: 'POST', body: JSON.stringify(payload) });
+
+export const adminUpdateCertificate = (id, payload) =>
+  adminFetch(`/api/admin/certificates/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+
+export const adminDeleteCertificate = (id) =>
+  adminFetch(`/api/admin/certificates/${id}`, { method: 'DELETE' });
+
+// Recommendations CRUD
+export const adminCreateRecommendation = (payload) =>
+  adminFetch('/api/admin/recommendations', { method: 'POST', body: JSON.stringify(payload) });
+
+export const adminUpdateRecommendation = (id, payload) =>
+  adminFetch(`/api/admin/recommendations/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+
+export const adminDeleteRecommendation = (id) =>
+  adminFetch(`/api/admin/recommendations/${id}`, { method: 'DELETE' });
+
+// SMTP Settings
+export const adminGetSmtpConfig = () => adminFetch('/api/admin/smtp', { method: 'GET' });
+
+export const adminUpdateSmtpConfig = (payload) =>
+  adminFetch('/api/admin/smtp', { method: 'PUT', body: JSON.stringify(payload) });
+
+export const adminSendTestEmail = (recipient) =>
+  adminFetch('/api/admin/smtp/test', {
+    method: 'POST',
+    body: JSON.stringify({ recipient: recipient || null }),
+  });
+
+export { API_BASE_URL, showNotice };
