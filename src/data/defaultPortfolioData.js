@@ -1,4 +1,14 @@
 export const DEFAULT_PORTFOLIO_DATA = {
+  site_profile: [
+    {
+      id: 1,
+      fullName: "Abraham Asrat",
+      headline: "Senior Backend Engineer",
+      tagline: "Java & Spring Boot \u00b7 Fintech & Payments",
+      profileImage: "",
+      profileImageAlt: "Abraham Asrat",
+    },
+  ],
   work_experiences: [
     {
       id: 1,

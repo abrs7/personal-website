@@ -3,11 +3,13 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import os
 from pathlib import Path
+import re
+import secrets
 import smtplib
 from typing import List, Optional
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -143,6 +145,37 @@ smtp_test_limiter = RateLimiter(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Image uploads
+# ---------------------------------------------------------------------------
+UPLOAD_DIR = Path(__file__).parent / "data" / "uploads"
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+# Content type is attacker-controlled, so the real format is determined from
+# the file's magic bytes and the extension is derived from that, never from the
+# submitted filename.
+_IMAGE_SIGNATURES = (
+    (b"\x89PNG\r\n\x1a\n", "png", "image/png"),
+    (b"\xff\xd8\xff", "jpg", "image/jpeg"),
+    (b"GIF87a", "gif", "image/gif"),
+    (b"GIF89a", "gif", "image/gif"),
+)
+
+
+def _detect_image(data: bytes):
+    """Return (extension, media_type) for a recognised image, else None.
+
+    Python 3.13 removed imghdr, so the signatures are checked directly.
+    """
+    for signature, ext, media_type in _IMAGE_SIGNATURES:
+        if data.startswith(signature):
+            return ext, media_type
+    # WEBP: "RIFF" .... "WEBP"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp", "image/webp"
+    return None
+
+
 def _sanitize_header_value(value: str, max_length: int = 150) -> str:
     """Strip CR/LF so user input cannot inject additional SMTP headers."""
     cleaned = value.replace("\r", " ").replace("\n", " ").strip()
@@ -237,6 +270,73 @@ class RecommendationInput(BaseModel):
     relationship: str = Field("", max_length=300)
     date: str = Field("", max_length=100)
     paragraphs: List[str] = Field(..., min_length=1, max_length=20)
+
+
+class ProjectMetricItem(BaseModel):
+    value: str = Field("", max_length=60)
+    label: str = Field("", max_length=120)
+
+
+class ProjectInput(BaseModel):
+    slug: str = Field(..., min_length=1, max_length=80)
+    title: str = Field(..., min_length=1, max_length=200)
+    category: str = Field("Backend", max_length=80)
+    type: str = Field("Backend API", max_length=80)
+    status: str = Field("Live", max_length=40)
+    image: str = Field("", max_length=600)
+    imageAlt: str = Field("", max_length=300)
+    description: str = Field("", max_length=1200)
+    fullDescription: str = Field("", max_length=8000)
+    technologies: List[str] = Field(default_factory=list, max_length=40)
+    demoUrl: Optional[str] = Field(None, max_length=600)
+    githubUrl: Optional[str] = Field(None, max_length=600)
+    metrics: List[ProjectMetricItem] = Field(default_factory=list, max_length=12)
+    features: List[str] = Field(default_factory=list, max_length=30)
+    businessImpact: str = Field("", max_length=4000)
+
+    @field_validator("slug")
+    @classmethod
+    def slugify(cls, v: str) -> str:
+        cleaned = re.sub(r"[^a-z0-9-]+", "-", v.strip().lower()).strip("-")
+        if not cleaned:
+            raise ValueError("Slug must contain at least one letter or number.")
+        return cleaned
+
+    @field_validator("demoUrl", "githubUrl", mode="before")
+    @classmethod
+    def empty_to_none(cls, v):
+        if v in ("", None):
+            return None
+        return v
+
+    @field_validator("demoUrl", "githubUrl")
+    @classmethod
+    def must_be_http(cls, v):
+        # A bare host or a javascript: URL must never reach an href.
+        if v is not None and not v.startswith(("http://", "https://")):
+            raise ValueError("Links must start with http:// or https://")
+        return v
+
+
+class SiteProfileInput(BaseModel):
+    fullName: str = Field(..., min_length=1, max_length=120)
+    headline: str = Field("", max_length=200)
+    tagline: str = Field("", max_length=300)
+    profileImage: str = Field("", max_length=600)
+    profileImageAlt: str = Field("", max_length=300)
+
+    @field_validator("profileImage")
+    @classmethod
+    def safe_image_ref(cls, v: str) -> str:
+        v = (v or "").strip()
+        if not v:
+            return v
+        # Allow an absolute https URL or a path produced by our own uploader.
+        if v.startswith("/api/uploads/") or v.startswith("https://"):
+            return v
+        raise ValueError(
+            "Image must be an https:// URL or an uploaded file path (/api/uploads/...)."
+        )
 
 
 class SmtpConfigInput(BaseModel):
@@ -599,6 +699,131 @@ async def admin_test_smtp(
         recipient_override=payload.recipient,
     )
     return {"success": True, "message": "Test email sent successfully!"}
+
+
+# ---------------------------------------------------------------------------
+# Protected Admin CRUD: Projects
+# ---------------------------------------------------------------------------
+def _assert_unique_slug(slug: str, current_id: Optional[int] = None) -> None:
+    for item in list_section("projects"):
+        if item.get("slug") == slug and item.get("id") != current_id:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Another project already uses the slug '{slug}'.",
+            )
+
+
+@app.get("/api/admin/projects")
+async def admin_list_projects(_: str = Depends(require_admin)):
+    return list_section("projects")
+
+
+@app.post("/api/admin/projects", status_code=201)
+async def admin_add_project(payload: ProjectInput, _: str = Depends(require_admin)):
+    data = payload.model_dump()
+    _assert_unique_slug(data["slug"])
+    if not data["imageAlt"]:
+        data["imageAlt"] = data["title"]
+    return add_item("projects", data, prepend=True)
+
+
+@app.put("/api/admin/projects/{item_id}")
+async def admin_update_project(item_id: int, payload: ProjectInput, _: str = Depends(require_admin)):
+    data = payload.model_dump()
+    _assert_unique_slug(data["slug"], current_id=item_id)
+    if not data["imageAlt"]:
+        data["imageAlt"] = data["title"]
+    updated = update_item("projects", item_id, data)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    return updated
+
+
+@app.delete("/api/admin/projects/{item_id}")
+async def admin_delete_project(item_id: int, _: str = Depends(require_admin)):
+    if not delete_item("projects", item_id):
+        raise HTTPException(status_code=404, detail="Project not found.")
+    return {"deleted": True, "id": item_id}
+
+
+# ---------------------------------------------------------------------------
+# Protected Admin: Site Profile (single record)
+# ---------------------------------------------------------------------------
+@app.get("/api/admin/profile")
+async def admin_get_profile(_: str = Depends(require_admin)):
+    items = list_section("site_profile")
+    return items[0] if items else {}
+
+
+@app.put("/api/admin/profile")
+async def admin_update_profile(payload: SiteProfileInput, _: str = Depends(require_admin)):
+    data = payload.model_dump()
+    items = list_section("site_profile")
+    if items:
+        updated = update_item("site_profile", items[0]["id"], data)
+        if updated is not None:
+            return updated
+    return add_item("site_profile", data, prepend=False)
+
+
+# ---------------------------------------------------------------------------
+# Protected Admin: Image upload
+# ---------------------------------------------------------------------------
+@app.post("/api/admin/upload", status_code=201)
+async def admin_upload_image(
+    file: UploadFile = File(...),
+    _: str = Depends(require_admin),
+):
+    raw = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be 5 MB or smaller.")
+    if not raw:
+        raise HTTPException(status_code=400, detail="Empty file.")
+
+    detected = _detect_image(raw)
+    if detected is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported file. Upload a PNG, JPEG, GIF or WebP image.",
+        )
+    ext, media_type = detected
+
+    # The stored name is generated, so a crafted filename cannot traverse out
+    # of the upload directory or pick its own extension.
+    name = f"{secrets.token_hex(16)}.{ext}"
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    target = UPLOAD_DIR / name
+    target.write_bytes(raw)
+    os.chmod(target, 0o644)
+
+    return {"url": f"/api/uploads/{name}", "media_type": media_type, "bytes": len(raw)}
+
+
+@app.get("/api/uploads/{filename}")
+async def serve_upload(filename: str):
+    """Serve an uploaded image. Public: these are site assets."""
+    # Only names this service generated can match, which rules out traversal.
+    if not re.fullmatch(r"[0-9a-f]{32}\.(png|jpg|gif|webp)", filename):
+        raise HTTPException(status_code=404, detail="Not found.")
+
+    path = (UPLOAD_DIR / filename).resolve()
+    if not path.is_file() or UPLOAD_DIR.resolve() not in path.parents:
+        raise HTTPException(status_code=404, detail="Not found.")
+
+    media_types = {
+        "png": "image/png",
+        "jpg": "image/jpeg",
+        "gif": "image/gif",
+        "webp": "image/webp",
+    }
+    return FileResponse(
+        path=str(path),
+        media_type=media_types[filename.rsplit(".", 1)[1]],
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @app.post("/api/admin/reset")

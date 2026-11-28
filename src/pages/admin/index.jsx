@@ -20,18 +20,25 @@ import {
   adminCreateRecommendation,
   adminUpdateRecommendation,
   adminDeleteRecommendation,
+  adminCreateProject,
+  adminUpdateProject,
+  adminDeleteProject,
   showNotice,
 } from '../../utils/api';
 import AdminLogin from './components/AdminLogin';
 import SmtpPanel from './components/SmtpPanel';
+import ProfilePanel from './components/ProfilePanel';
 import {
   WorkExperienceModal,
   EducationModal,
   CertificateModal,
   RecommendationModal,
+  ProjectModal,
 } from './components/CrudModals';
 
 const TABS = [
+  { id: 'profile', label: 'Profile', icon: 'UserCircle' },
+  { id: 'projects', label: 'Projects', icon: 'FolderGit2' },
   { id: 'experience', label: 'Work Experience', icon: 'Briefcase' },
   { id: 'education', label: 'Schools / Education', icon: 'GraduationCap' },
   { id: 'certificates', label: 'Certificates', icon: 'Award' },
@@ -96,6 +103,9 @@ const AdminPage = () => {
       } else if (type === 'recommendations') {
         if (existing) await adminUpdateRecommendation(existing.id, payload);
         else await adminCreateRecommendation(payload);
+      } else if (type === 'projects') {
+        if (existing) await adminUpdateProject(existing.id, payload);
+        else await adminCreateProject(payload);
       }
       await refreshPortfolio();
       setModalState({ type: null, item: null });
@@ -119,6 +129,7 @@ const AdminPage = () => {
       else if (type === 'education') await adminDeleteEducation(id);
       else if (type === 'certificates') await adminDeleteCertificate(id);
       else if (type === 'recommendations') await adminDeleteRecommendation(id);
+      else if (type === 'projects') await adminDeleteProject(id);
       await refreshPortfolio();
       showNotice('Entry deleted.', 'success');
     } catch (err) {
@@ -149,6 +160,7 @@ const AdminPage = () => {
   }
 
   const experiences = portfolio?.work_experiences || [];
+  const projects = portfolio?.projects || [];
   const schools = portfolio?.education || [];
   const certificates = portfolio?.certificates || [];
   const recommendations = portfolio?.recommendations || [];
@@ -244,6 +256,98 @@ const AdminPage = () => {
         </div>
 
         {/* Work Experience Tab */}
+        {activeTab === 'profile' && <ProfilePanel />}
+
+        {activeTab === 'projects' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground">Projects</h2>
+                <p className="text-sm text-muted-foreground">
+                  Each project gets its own page at /projects/&lt;slug&gt;.
+                </p>
+              </div>
+              <Button
+                variant="default"
+                iconName="Plus"
+                iconPosition="left"
+                className="bg-cta hover:bg-cta/90 text-white"
+                onClick={() => setModalState({ type: 'projects', item: null })}
+              >
+                Add Project
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              {projects.length === 0 && (
+                <div className="bg-card border border-border rounded-xl p-8 text-center text-muted-foreground">
+                  No projects yet. Add your first one.
+                </div>
+              )}
+              {projects.map((proj) => (
+                <div
+                  key={proj.id}
+                  className="bg-card border border-border rounded-xl p-5 flex flex-col md:flex-row md:items-start justify-between gap-4"
+                >
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-bold text-foreground">{proj.title}</h3>
+                      {proj.status && (
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-success/10 text-success font-medium">
+                          {proj.status}
+                        </span>
+                      )}
+                      {proj.category && (
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-accent/10 text-accent font-medium">
+                          {proj.category}
+                        </span>
+                      )}
+                    </div>
+                    <a
+                      href={`/projects/${proj.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm text-primary hover:underline font-mono"
+                    >
+                      /projects/{proj.slug}
+                      <Icon name="ExternalLink" size={13} />
+                    </a>
+                    <p className="text-sm text-muted-foreground line-clamp-2">{proj.description}</p>
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {(proj.technologies || []).slice(0, 8).map((t, idx) => (
+                        <span key={idx} className="text-xs bg-muted/40 text-foreground px-2 py-0.5 rounded">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2 flex-shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      iconName="Pencil"
+                      iconPosition="left"
+                      onClick={() => setModalState({ type: 'projects', item: proj })}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      iconName="Trash2"
+                      loading={busyId === `projects-${proj.id}`}
+                      className="border-destructive/40 text-destructive hover:bg-destructive/10"
+                      onClick={() => handleDeleteItem('projects', proj.id, proj.title)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'experience' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -531,6 +635,13 @@ const AdminPage = () => {
       </main>
 
       {/* Modals */}
+      {modalState.type === 'projects' && (
+        <ProjectModal
+          initial={modalState.item}
+          onClose={() => setModalState({ type: null, item: null })}
+          onSave={(payload) => handleSaveItem('projects', payload)}
+        />
+      )}
       {modalState.type === 'experience' && (
         <WorkExperienceModal
           initial={modalState.item}

@@ -257,6 +257,43 @@ export const adminUpdateRecommendation = (id, payload) =>
 export const adminDeleteRecommendation = (id) =>
   adminFetch(`/api/admin/recommendations/${id}`, { method: 'DELETE' });
 
+// Projects CRUD
+export const adminListProjects = () => adminFetch('/api/admin/projects', { method: 'GET' });
+
+export const adminCreateProject = (payload) =>
+  adminFetch('/api/admin/projects', { method: 'POST', body: JSON.stringify(payload) });
+
+export const adminUpdateProject = (id, payload) =>
+  adminFetch(`/api/admin/projects/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+
+export const adminDeleteProject = (id) =>
+  adminFetch(`/api/admin/projects/${id}`, { method: 'DELETE' });
+
+// Site profile (name, headline, photo)
+export const adminGetProfile = () => adminFetch('/api/admin/profile', { method: 'GET' });
+
+export const adminUpdateProfile = (payload) =>
+  adminFetch('/api/admin/profile', { method: 'PUT', body: JSON.stringify(payload) });
+
+/**
+ * Upload an image and get back a served URL. Uses FormData, so the JSON
+ * Content-Type that adminFetch sets must not be applied here.
+ */
+export const adminUploadImage = async (file) => {
+  const token = getAdminToken();
+  const form = new FormData();
+  form.append('file', file);
+
+  const response = await fetch(`${API_BASE_URL}/api/admin/upload`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+
+  if (response.status === 401) setAdminToken('');
+  return parseApiResponse(response);
+};
+
 // SMTP Settings
 export const adminGetSmtpConfig = () => adminFetch('/api/admin/smtp', { method: 'GET' });
 

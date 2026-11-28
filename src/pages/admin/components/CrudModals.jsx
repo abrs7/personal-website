@@ -503,3 +503,177 @@ export const RecommendationModal = ({ initial, onClose, onSave }) => {
     </ModalShell>
   );
 };
+
+const slugify = (text) =>
+  String(text || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+export const ProjectModal = ({ initial, onClose, onSave }) => {
+  const [form, setForm] = useState({
+    slug: initial?.slug || '',
+    title: initial?.title || '',
+    category: initial?.category || 'Backend',
+    type: initial?.type || 'Backend API',
+    status: initial?.status || 'Live',
+    image: initial?.image || '',
+    imageAlt: initial?.imageAlt || '',
+    description: initial?.description || '',
+    fullDescription: initial?.fullDescription || '',
+    technologies: (initial?.technologies || []).join(', '),
+    demoUrl: initial?.demoUrl || '',
+    githubUrl: initial?.githubUrl || '',
+    metrics: (initial?.metrics || []).map((m) => `${m?.value} | ${m?.label}`).join('\n'),
+    features: (initial?.features || []).join('\n'),
+    businessImpact: initial?.businessImpact || '',
+  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      setError('Title is required.');
+      return;
+    }
+    // Slug drives the project's URL; derive it from the title when left blank.
+    const slug = slugify(form.slug || form.title);
+    if (!slug) {
+      setError('Could not build a URL slug — add letters or numbers to the title.');
+      return;
+    }
+
+    setIsSaving(true);
+    setError('');
+    try {
+      await onSave({
+        slug,
+        title: form.title.trim(),
+        category: form.category.trim() || 'Backend',
+        type: form.type.trim() || 'Backend API',
+        status: form.status.trim() || 'Live',
+        image: form.image.trim(),
+        imageAlt: form.imageAlt.trim(),
+        description: form.description.trim(),
+        fullDescription: form.fullDescription.trim(),
+        technologies: splitComma(form.technologies),
+        demoUrl: form.demoUrl.trim() || null,
+        githubUrl: form.githubUrl.trim() || null,
+        metrics: splitLines(form.metrics).map((line) => {
+          const [value, ...rest] = line.split('|');
+          return { value: (value || '').trim(), label: rest.join('|').trim() };
+        }),
+        features: splitLines(form.features),
+        businessImpact: form.businessImpact.trim(),
+      });
+    } catch (err) {
+      setError(err?.message || 'Could not save project.');
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <ModalShell
+      title={initial ? 'Edit Project' : 'Add Project'}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      isSaving={isSaving}
+    >
+      {error && (
+        <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 flex items-start gap-2">
+          <Icon name="AlertCircle" size={16} className="text-destructive flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-destructive">{error}</p>
+        </div>
+      )}
+
+      <Input
+        label="Title"
+        value={form.title}
+        onChange={(e) => set('title', e.target.value)}
+        placeholder="Safaricom M-PESA Super App Backend"
+        required
+      />
+
+      <div className="space-y-1.5">
+        <Input
+          label="URL slug"
+          value={form.slug}
+          onChange={(e) => set('slug', e.target.value)}
+          placeholder={slugify(form.title) || 'my-project'}
+        />
+        <p className="text-xs text-muted-foreground">
+          Page address: /projects/<span className="text-foreground font-mono">
+            {slugify(form.slug || form.title) || '…'}
+          </span>
+          {' '}— leave blank to build it from the title.
+        </p>
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-4">
+        <Input label="Category" value={form.category} onChange={(e) => set('category', e.target.value)} placeholder="Fintech" />
+        <Input label="Type" value={form.type} onChange={(e) => set('type', e.target.value)} placeholder="Backend API" />
+        <Input label="Status" value={form.status} onChange={(e) => set('status', e.target.value)} placeholder="Live" />
+      </div>
+
+      <TextAreaField
+        label="Short description"
+        rows={3}
+        value={form.description}
+        onChange={(e) => set('description', e.target.value)}
+        helper="Shown on the project card and used as the page meta description."
+      />
+
+      <TextAreaField
+        label="Full description"
+        rows={6}
+        value={form.fullDescription}
+        onChange={(e) => set('fullDescription', e.target.value)}
+        helper="Shown on the project page. Blank lines separate paragraphs."
+      />
+
+      <Input
+        label="Technologies"
+        value={form.technologies}
+        onChange={(e) => set('technologies', e.target.value)}
+        placeholder="Java, Spring Boot, PostgreSQL"
+      />
+
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Input label="Live demo URL" value={form.demoUrl} onChange={(e) => set('demoUrl', e.target.value)} placeholder="https://… (optional)" />
+        <Input label="Source code URL" value={form.githubUrl} onChange={(e) => set('githubUrl', e.target.value)} placeholder="https://github.com/… (optional)" />
+      </div>
+
+      <Input label="Cover image URL" value={form.image} onChange={(e) => set('image', e.target.value)} placeholder="https://…" />
+      <Input label="Cover image alt text" value={form.imageAlt} onChange={(e) => set('imageAlt', e.target.value)} />
+
+      <TextAreaField
+        label="Metrics"
+        rows={4}
+        value={form.metrics}
+        onChange={(e) => set('metrics', e.target.value)}
+        placeholder={'1M+ | Active Users\n99.9% | Uptime'}
+        helper="One per line, as: value | label"
+      />
+
+      <TextAreaField
+        label="Key features"
+        rows={5}
+        value={form.features}
+        onChange={(e) => set('features', e.target.value)}
+        helper="One feature per line."
+      />
+
+      <TextAreaField
+        label="Impact"
+        rows={4}
+        value={form.businessImpact}
+        onChange={(e) => set('businessImpact', e.target.value)}
+        helper="What the work changed in measurable terms."
+      />
+    </ModalShell>
+  );
+};

@@ -2,10 +2,15 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button';
 import { downloadResume } from '../../../utils/api';
+import { useSiteProfile } from '../../../context/PortfolioDataContext';
 
 const HeroSection = () => {
   const navigate = useNavigate();
-  const [showPhoto, setShowPhoto] = useState(true);
+  const profile = useSiteProfile();
+  // Photo set from /admin; falls back to a monogram when none is configured.
+  const photoUrl = profile?.profileImage || '';
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const showPhoto = Boolean(photoUrl) && !photoFailed;
 
   return (
     <section className="relative bg-background-canvas py-16 lg:py-24 overflow-hidden">
@@ -80,15 +85,14 @@ const HeroSection = () => {
             <div className="relative">
               <div className="w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-2xl overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20 p-1">
                 <div className="w-full h-full rounded-2xl overflow-hidden bg-card">
-                  {/* Drop a real photo at public/assets/images/profile.jpg and it
-                      appears here automatically. Until then this falls back to a
-                      monogram rather than showing a stand-in face. */}
+                  {/* Photo is managed from /admin -> Profile. With none set this
+                      renders a monogram rather than a stand-in face. */}
                   {showPhoto ? (
                     <img
-                      src={`${import.meta.env.BASE_URL}assets/images/profile.jpg`}
-                      alt="Abraham Asrat, Senior Backend Engineer"
+                      src={photoUrl}
+                      alt={profile?.profileImageAlt || 'Abraham Asrat, Senior Backend Engineer'}
                       className="w-full h-full object-cover"
-                      onError={() => setShowPhoto(false)}
+                      onError={() => setPhotoFailed(true)}
                     />
                   ) : (
                     <div

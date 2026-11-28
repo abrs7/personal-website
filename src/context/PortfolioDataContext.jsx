@@ -1,16 +1,19 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultPortfolioData';
+import { DEFAULT_PROJECTS } from '../data/defaultProjects';
 import { fetchPortfolioData } from '../utils/api';
 
+const INITIAL_PORTFOLIO = { ...DEFAULT_PORTFOLIO_DATA, projects: DEFAULT_PROJECTS };
+
 const PortfolioDataContext = createContext({
-  portfolio: DEFAULT_PORTFOLIO_DATA,
+  portfolio: INITIAL_PORTFOLIO,
   isRemoteLoaded: false,
   isLoading: false,
   refreshPortfolio: async () => {},
 });
 
 export const PortfolioDataProvider = ({ children }) => {
-  const [portfolio, setPortfolio] = useState(DEFAULT_PORTFOLIO_DATA);
+  const [portfolio, setPortfolio] = useState(INITIAL_PORTFOLIO);
   const [isRemoteLoaded, setIsRemoteLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -19,19 +22,18 @@ export const PortfolioDataProvider = ({ children }) => {
     try {
       const remote = await fetchPortfolioData();
       if (remote && typeof remote === 'object') {
+        const pick = (key) =>
+          Array.isArray(remote[key]) && remote[key].length
+            ? remote[key]
+            : DEFAULT_PORTFOLIO_DATA[key];
+
         setPortfolio({
-          work_experiences: Array.isArray(remote.work_experiences)
-            ? remote.work_experiences
-            : DEFAULT_PORTFOLIO_DATA.work_experiences,
-          education: Array.isArray(remote.education)
-            ? remote.education
-            : DEFAULT_PORTFOLIO_DATA.education,
-          certificates: Array.isArray(remote.certificates)
-            ? remote.certificates
-            : DEFAULT_PORTFOLIO_DATA.certificates,
-          recommendations: Array.isArray(remote.recommendations)
-            ? remote.recommendations
-            : DEFAULT_PORTFOLIO_DATA.recommendations,
+          work_experiences: pick('work_experiences'),
+          education: pick('education'),
+          certificates: pick('certificates'),
+          recommendations: pick('recommendations'),
+          projects: Array.isArray(remote.projects) ? remote.projects : DEFAULT_PROJECTS,
+          site_profile: pick('site_profile'),
         });
         setIsRemoteLoaded(true);
       }
@@ -57,3 +59,9 @@ export const PortfolioDataProvider = ({ children }) => {
 };
 
 export const usePortfolioData = () => useContext(PortfolioDataContext);
+
+// The profile is stored as a single-element section; expose it as an object.
+export const useSiteProfile = () => {
+  const { portfolio } = useContext(PortfolioDataContext);
+  return portfolio?.site_profile?.[0] || {};
+};
