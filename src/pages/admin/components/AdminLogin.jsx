@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
-import { adminLogin, API_BASE_URL } from '../../../utils/api';
+import { adminLogin } from '../../../utils/api';
 
 const AdminLogin = ({ onSuccess }) => {
   const [username, setUsername] = useState('');
@@ -26,7 +26,7 @@ const AdminLogin = ({ onSuccess }) => {
       onSuccess(data);
     } catch (err) {
       if (err?.message?.includes('Failed to fetch')) {
-        setError(`Cannot reach FastAPI backend at ${API_BASE_URL}. Make sure the backend server is running.`);
+        setError('Cannot reach the backend service. Please try again shortly.');
       } else {
         setError(err?.message || 'Invalid credentials.');
       }
@@ -105,10 +105,7 @@ const AdminLogin = ({ onSuccess }) => {
             </Button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <span className="truncate max-w-[220px]" title={API_BASE_URL}>
-              API: {API_BASE_URL}
-            </span>
+          <div className="mt-6 pt-5 border-t border-border flex items-center justify-end text-xs text-muted-foreground">
             <Link
               to="/"
               className="inline-flex items-center space-x-1 text-primary hover:underline"

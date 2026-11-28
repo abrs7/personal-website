@@ -18,11 +18,14 @@ def _ensure_data_dir() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def _atomic_write_json(path: Path, payload: Any) -> None:
+def _atomic_write_json(path: Path, payload: Any, secret: bool = False) -> None:
     _ensure_data_dir()
     tmp_path = path.with_suffix(".tmp")
     with tmp_path.open("w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2, ensure_ascii=False)
+    if secret:
+        # Contains SMTP credentials — owner read/write only.
+        os.chmod(tmp_path, 0o600)
     tmp_path.replace(path)
 
 
@@ -146,15 +149,45 @@ def save_smtp_config(updates: Dict[str, Any]) -> Dict[str, Any]:
     with _lock:
         current = load_smtp_config()
         new_password = updates.get("smtp_password")
+        has_new_password = new_password is not None and new_password != ""
+
+        next_server = (updates.get("smtp_server") or current["smtp_server"]).strip()
+        next_port = int(updates.get("smtp_port") or current["smtp_port"])
+        next_username = (
+            updates.get("smtp_username")
+            if updates.get("smtp_username") is not None
+            else current["smtp_username"]
+        ).strip()
+
+        # Retaining the stored password while the destination changes would send
+        # the existing credential to a server the operator just nominated. Force
+        # the password to be re-entered whenever the destination changes.
+        destination_changed = (
+            next_server != (current.get("smtp_server") or "").strip()
+            or next_port != int(current.get("smtp_port") or 0)
+            or next_username != (current.get("smtp_username") or "").strip()
+        )
+        if destination_changed and current.get("smtp_password") and not has_new_password:
+            raise ValueError(
+                "Re-enter the SMTP password when changing the server, port or username. "
+                "The stored password is never forwarded to a new destination."
+            )
+
         merged = {
-            "smtp_server": (updates.get("smtp_server") or current["smtp_server"]).strip(),
-            "smtp_port": int(updates.get("smtp_port") or current["smtp_port"]),
-            "smtp_username": (updates.get("smtp_username") if updates.get("smtp_username") is not None else current["smtp_username"]).strip(),
-            "smtp_password": new_password if (new_password is not None and new_password != "") else current["smtp_password"],
-            "to_email": (updates.get("to_email") if updates.get("to_email") is not None else current["to_email"]).strip(),
-            "use_tls": bool(updates["use_tls"]) if "use_tls" in updates and updates["use_tls"] is not None else current["use_tls"],
+            "smtp_server": next_server,
+            "smtp_port": next_port,
+            "smtp_username": next_username,
+            "smtp_password": new_password if has_new_password else current["smtp_password"],
+            "to_email": (
+                updates.get("to_email")
+                if updates.get("to_email") is not None
+                else current["to_email"]
+            ).strip(),
+            "use_tls": bool(updates["use_tls"])
+            if "use_tls" in updates and updates["use_tls"] is not None
+            else current["use_tls"],
         }
-        _atomic_write_json(SMTP_FILE, merged)
+        _atomic_write_json(SMTP_FILE, merged, secret=True)
         return merged
 
 

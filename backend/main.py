@@ -1,3 +1,4 @@
+from email.headerregistry import Address  # noqa: F401  (kept for typing clarity)
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import os
@@ -15,7 +16,15 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 # Load environment variables BEFORE importing auth/storage
 load_dotenv(Path(__file__).parent / ".env")
 
-from auth import create_access_token, require_admin, verify_credentials  # noqa: E402
+from auth import (  # noqa: E402
+    ADMIN_ENABLED,
+    create_access_token,
+    require_admin,
+    revoke_all_tokens,
+    startup_warnings,
+    verify_credentials,
+)
+from ratelimit import RateLimiter, client_ip  # noqa: E402
 from storage import (  # noqa: E402
     add_item,
     delete_item,
@@ -28,7 +37,22 @@ from storage import (  # noqa: E402
     update_item,
 )
 
-app = FastAPI(title="Personal Website & Portfolio Admin API", version="2.0.0")
+DEBUG = os.getenv("DEBUG", "false").strip().lower() in {"1", "true", "yes", "on"}
+
+# Interactive API docs enumerate every admin route; keep them off in production.
+app = FastAPI(
+    title="Personal Website & Portfolio Admin API",
+    version="2.1.0",
+    docs_url="/docs" if DEBUG else None,
+    redoc_url="/redoc" if DEBUG else None,
+    openapi_url="/openapi.json" if DEBUG else None,
+)
+
+
+@app.on_event("startup")
+async def _log_configuration_warnings() -> None:
+    for warning in startup_warnings():
+        print(f"[config] WARNING: {warning}")
 
 
 @app.exception_handler(RequestValidationError)
@@ -50,45 +74,97 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
 
 
-# CORS middleware
-default_origins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "https://abrs7.github.io",
-]
-extra_origins = [
-    origin.strip()
+# ---------------------------------------------------------------------------
+# CORS — driven entirely by configuration; localhost only when DEBUG is on.
+# ---------------------------------------------------------------------------
+configured_origins = [
+    origin.strip().rstrip("/")
     for origin in os.getenv("ALLOWED_ORIGINS", os.getenv("FRONTEND_URL", "")).split(",")
     if origin.strip()
 ]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=list(dict.fromkeys(default_origins + extra_origins)),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+dev_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+allowed_origins = list(dict.fromkeys(configured_origins + (dev_origins if DEBUG else [])))
+
+if allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+        max_age=600,
+    )
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Defence-in-depth headers in case the reverse proxy does not set them."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    # Admin responses must never be cached by a proxy or browser.
+    if request.url.path.startswith("/api/admin") or request.url.path.startswith("/api/auth"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# ---------------------------------------------------------------------------
+# Rate limiters
+# ---------------------------------------------------------------------------
+login_limiter = RateLimiter(
+    max_events=5,
+    window_seconds=15 * 60,
+    block_seconds=15 * 60,
+    message="Too many failed sign-in attempts. Try again in 15 minutes.",
 )
+contact_limiter = RateLimiter(
+    max_events=5,
+    window_seconds=60 * 60,
+    message="You have sent several messages already. Please try again later.",
+)
+smtp_test_limiter = RateLimiter(
+    max_events=5,
+    window_seconds=60 * 60,
+    message="Too many test emails. Please wait before sending another.",
+)
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+def _sanitize_header_value(value: str, max_length: int = 150) -> str:
+    """Strip CR/LF so user input cannot inject additional SMTP headers."""
+    cleaned = value.replace("\r", " ").replace("\n", " ").strip()
+    cleaned = " ".join(cleaned.split())
+    if len(cleaned) > max_length:
+        cleaned = cleaned[: max_length - 1].rstrip() + "…"
+    return cleaned
 
 
 # ---------------------------------------------------------------------------
 # Pydantic Schemas
 # ---------------------------------------------------------------------------
 class LoginRequest(BaseModel):
-    username: str = Field(..., min_length=1)
-    password: str = Field(..., min_length=1)
+    username: str = Field(..., min_length=1, max_length=150)
+    password: str = Field(..., min_length=1, max_length=512)
 
 
 class ContactForm(BaseModel):
-    name: str
+    name: str = Field(..., min_length=1, max_length=150)
     email: EmailStr
-    company: Optional[str] = None
-    projectType: str
-    budget: Optional[str] = None
-    timeline: Optional[str] = None
-    message: str
+    company: Optional[str] = Field(None, max_length=150)
+    projectType: str = Field(..., min_length=1, max_length=80)
+    budget: Optional[str] = Field(None, max_length=80)
+    timeline: Optional[str] = Field(None, max_length=80)
+    message: str = Field(..., min_length=1, max_length=5000)
 
     @field_validator("company", "budget", "timeline", mode="before")
     @classmethod
@@ -106,66 +182,66 @@ class EmailResponse(BaseModel):
 
 
 class ExperienceProjectItem(BaseModel):
-    name: str = Field(..., min_length=1)
-    impact: str = ""
-    description: str = ""
+    name: str = Field(..., min_length=1, max_length=200)
+    impact: str = Field("", max_length=200)
+    description: str = Field("", max_length=1000)
 
 
 class WorkExperienceInput(BaseModel):
-    period: str = Field(..., min_length=1)
-    role: str = Field(..., min_length=1)
-    company: str = Field(..., min_length=1)
-    companyLogo: str = "https://images.unsplash.com/photo-1497366216548-37526070297c"
-    companyLogoAlt: str = ""
-    location: str = ""
-    type: str = "Full-time"
-    description: str = ""
-    achievements: List[str] = Field(default_factory=list)
-    technologies: List[str] = Field(default_factory=list)
-    icon: str = "Briefcase"
-    badgeBgClass: str = "bg-primary"
-    industries: List[str] = Field(default_factory=lambda: ["enterprise"])
-    techGroups: List[str] = Field(default_factory=lambda: ["backend"])
-    impactLevels: List[str] = Field(default_factory=lambda: ["medium"])
-    projects: List[ExperienceProjectItem] = Field(default_factory=list)
+    period: str = Field(..., min_length=1, max_length=100)
+    role: str = Field(..., min_length=1, max_length=200)
+    company: str = Field(..., min_length=1, max_length=200)
+    companyLogo: str = Field("", max_length=500)
+    companyLogoAlt: str = Field("", max_length=300)
+    location: str = Field("", max_length=200)
+    type: str = Field("Full-time", max_length=100)
+    description: str = Field("", max_length=2000)
+    achievements: List[str] = Field(default_factory=list, max_length=40)
+    technologies: List[str] = Field(default_factory=list, max_length=60)
+    icon: str = Field("Briefcase", max_length=60)
+    badgeBgClass: str = Field("bg-primary", max_length=60)
+    industries: List[str] = Field(default_factory=lambda: ["enterprise"], max_length=20)
+    techGroups: List[str] = Field(default_factory=lambda: ["backend"], max_length=20)
+    impactLevels: List[str] = Field(default_factory=lambda: ["medium"], max_length=20)
+    projects: List[ExperienceProjectItem] = Field(default_factory=list, max_length=20)
 
 
 class EducationInput(BaseModel):
-    degree: str = Field(..., min_length=1)
-    institution: str = Field(..., min_length=1)
-    location: str = ""
-    period: str = Field(..., min_length=1)
-    description: str = ""
-    coursework: List[str] = Field(default_factory=list)
-    highlights: List[str] = Field(default_factory=list)
-    logo: str = "https://res.cloudinary.com/dril6qcv0/image/upload/v1762088650/DMU_qewu5n.png"
-    logoAlt: str = ""
+    degree: str = Field(..., min_length=1, max_length=200)
+    institution: str = Field(..., min_length=1, max_length=200)
+    location: str = Field("", max_length=200)
+    period: str = Field(..., min_length=1, max_length=100)
+    description: str = Field("", max_length=2000)
+    coursework: List[str] = Field(default_factory=list, max_length=40)
+    highlights: List[str] = Field(default_factory=list, max_length=40)
+    logo: str = Field("", max_length=500)
+    logoAlt: str = Field("", max_length=300)
 
 
 class CertificateInput(BaseModel):
-    name: str = Field(..., min_length=1)
-    issuer: str = Field(..., min_length=1)
-    type: str = "Certification"
-    icon: str = "Award"
-    description: str = ""
-    skills: List[str] = Field(default_factory=list)
+    name: str = Field(..., min_length=1, max_length=200)
+    issuer: str = Field(..., min_length=1, max_length=200)
+    type: str = Field("Certification", max_length=100)
+    icon: str = Field("Award", max_length=60)
+    description: str = Field("", max_length=2000)
+    skills: List[str] = Field(default_factory=list, max_length=40)
 
 
 class RecommendationInput(BaseModel):
-    name: str = Field(..., min_length=1)
-    initials: str = ""
-    role: str = Field(..., min_length=1)
-    relationship: str = ""
-    date: str = ""
-    paragraphs: List[str] = Field(..., min_length=1)
+    name: str = Field(..., min_length=1, max_length=200)
+    initials: str = Field("", max_length=10)
+    role: str = Field(..., min_length=1, max_length=300)
+    relationship: str = Field("", max_length=300)
+    date: str = Field("", max_length=100)
+    paragraphs: List[str] = Field(..., min_length=1, max_length=20)
 
 
 class SmtpConfigInput(BaseModel):
-    smtp_server: str = Field(..., min_length=1)
+    smtp_server: str = Field(..., min_length=1, max_length=255)
     smtp_port: int = Field(587, ge=1, le=65535)
-    smtp_username: str = ""
-    smtp_password: Optional[str] = None
-    to_email: str = ""
+    smtp_username: str = Field("", max_length=255)
+    smtp_password: Optional[str] = Field(None, max_length=512)
+    to_email: str = Field("", max_length=255)
     use_tls: bool = True
 
 
@@ -177,14 +253,34 @@ class SmtpTestRequest(BaseModel):
 RESUME_PATH = Path(__file__).parent / "resume" / "resume.pdf"
 
 
-def _send_email_via_smtp(subject: str, body: str, reply_to: Optional[str] = None, recipient_override: Optional[str] = None) -> None:
+def _send_email_via_smtp(
+    subject: str,
+    body: str,
+    reply_to: Optional[str] = None,
+    recipient_override: Optional[str] = None,
+) -> None:
     cfg = load_smtp_config()
     smtp_server = cfg.get("smtp_server", "")
     smtp_port = int(cfg.get("smtp_port", 587))
     smtp_username = cfg.get("smtp_username", "")
     smtp_password = cfg.get("smtp_password", "")
-    to_email = recipient_override or cfg.get("to_email") or smtp_username
+    configured_to = cfg.get("to_email") or smtp_username
     use_tls = bool(cfg.get("use_tls", True))
+
+    # Only ever deliver to the configured owner address. Without this, the admin
+    # "test email" endpoint is an open relay that can send mail from your domain
+    # to arbitrary third parties.
+    to_email = configured_to
+    if recipient_override:
+        if recipient_override.strip().lower() != str(configured_to).strip().lower():
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Test emails can only be sent to the configured recipient address "
+                    f"({configured_to}). Change 'to_email' first if you need a different one."
+                ),
+            )
+        to_email = recipient_override
 
     if not smtp_server or not smtp_username or not smtp_password or not to_email:
         raise HTTPException(
@@ -196,9 +292,9 @@ def _send_email_via_smtp(subject: str, body: str, reply_to: Optional[str] = None
     msg["From"] = smtp_username
     msg["To"] = to_email
     if reply_to:
-        msg["Reply-To"] = reply_to
-    msg["Subject"] = subject
-    msg.attach(MIMEText(body, "plain"))
+        msg["Reply-To"] = _sanitize_header_value(reply_to, 320)
+    msg["Subject"] = _sanitize_header_value(subject, 200)
+    msg.attach(MIMEText(body, "plain", "utf-8"))
 
     try:
         if smtp_port == 465 and not use_tls:
@@ -212,9 +308,13 @@ def _send_email_via_smtp(subject: str, body: str, reply_to: Optional[str] = None
                 server.login(smtp_username, smtp_password)
                 server.send_message(msg)
     except smtplib.SMTPException as exc:
-        raise HTTPException(status_code=500, detail=f"SMTP error: {exc}") from exc
+        # Do not echo the raw SMTP error to the public contact form; it can leak
+        # the server hostname and the authenticated username.
+        print(f"[smtp] send failed: {exc}")
+        raise HTTPException(status_code=502, detail="Could not send the message right now.") from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to send email: {exc}") from exc
+        print(f"[smtp] send failed: {exc}")
+        raise HTTPException(status_code=502, detail="Could not send the message right now.") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -222,7 +322,7 @@ def _send_email_via_smtp(subject: str, body: str, reply_to: Optional[str] = None
 # ---------------------------------------------------------------------------
 @app.get("/")
 async def root():
-    return {"message": "Personal Website & Portfolio Admin API", "version": "2.0.0"}
+    return {"message": "Personal Website & Portfolio Admin API", "version": "2.1.0"}
 
 
 @app.get("/health")
@@ -237,8 +337,10 @@ async def get_public_portfolio():
 
 
 @app.post("/api/contact", response_model=EmailResponse)
-async def send_contact_email(contact: ContactForm):
+async def send_contact_email(contact: ContactForm, request: Request):
     """Send email from contact form submission using live SMTP config."""
+    contact_limiter.check(client_ip(request))
+
     body = f"""
 New contact form submission received:
 
@@ -256,9 +358,9 @@ Message:
 This email was sent from your personal website contact form.
 """
     _send_email_via_smtp(
-        subject=f"New Contact Form Submission from {contact.name}",
+        subject=f"New Contact Form Submission from {_sanitize_header_value(contact.name)}",
         body=body,
-        reply_to=contact.email,
+        reply_to=str(contact.email),
     )
     return EmailResponse(success=True, message="Email sent successfully")
 
@@ -280,21 +382,39 @@ async def download_resume():
 
 
 # ---------------------------------------------------------------------------
-# Authentication Endpoints (Static Backend Username & Password)
+# Authentication Endpoints
 # ---------------------------------------------------------------------------
 @app.post("/api/auth/login")
-async def admin_login(payload: LoginRequest):
+async def admin_login(payload: LoginRequest, request: Request):
+    if not ADMIN_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin API is not configured on this deployment.",
+        )
+
+    ip = client_ip(request)
+    login_limiter.check(ip)
+
     if not verify_credentials(payload.username, payload.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password.",
         )
+
+    login_limiter.reset(ip)
     return create_access_token(payload.username.strip())
 
 
 @app.get("/api/auth/me")
 async def admin_me(admin_user: str = Depends(require_admin)):
     return {"authenticated": True, "username": admin_user}
+
+
+@app.post("/api/auth/logout")
+async def admin_logout(_: str = Depends(require_admin)):
+    """Invalidate every issued admin token server-side."""
+    revoke_all_tokens()
+    return {"success": True, "message": "All admin sessions have been signed out."}
 
 
 # ---------------------------------------------------------------------------
@@ -309,7 +429,7 @@ async def admin_list_experience(_: str = Depends(require_admin)):
 async def admin_add_experience(payload: WorkExperienceInput, _: str = Depends(require_admin)):
     data = payload.model_dump()
     if not data["companyLogoAlt"]:
-        data["companyLogoAlt"] = f"{data['company']} workspace"
+        data["companyLogoAlt"] = f"{data['company']} logo"
     return add_item("work_experiences", data, prepend=True)
 
 
@@ -317,7 +437,7 @@ async def admin_add_experience(payload: WorkExperienceInput, _: str = Depends(re
 async def admin_update_experience(item_id: int, payload: WorkExperienceInput, _: str = Depends(require_admin)):
     data = payload.model_dump()
     if not data["companyLogoAlt"]:
-        data["companyLogoAlt"] = f"{data['company']} workspace"
+        data["companyLogoAlt"] = f"{data['company']} logo"
     updated = update_item("work_experiences", item_id, data)
     if updated is None:
         raise HTTPException(status_code=404, detail="Work experience entry not found.")
@@ -448,7 +568,10 @@ async def admin_get_smtp(_: str = Depends(require_admin)):
 
 @app.put("/api/admin/smtp")
 async def admin_update_smtp(payload: SmtpConfigInput, _: str = Depends(require_admin)):
-    saved = save_smtp_config(payload.model_dump())
+    try:
+        saved = save_smtp_config(payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {
         "success": True,
         "message": "SMTP configuration saved.",
@@ -457,10 +580,19 @@ async def admin_update_smtp(payload: SmtpConfigInput, _: str = Depends(require_a
 
 
 @app.post("/api/admin/smtp/test")
-async def admin_test_smtp(payload: SmtpTestRequest, admin_user: str = Depends(require_admin)):
+async def admin_test_smtp(
+    payload: SmtpTestRequest,
+    request: Request,
+    admin_user: str = Depends(require_admin),
+):
+    smtp_test_limiter.check(client_ip(request))
     _send_email_via_smtp(
         subject="Portfolio SMTP Test Email",
-        body=f"Hello,\n\nThis is a test email triggered from your Personal Website Admin panel by '{admin_user}'.\nYour SMTP configuration is working properly!",
+        body=(
+            "Hello,\n\nThis is a test email triggered from your Personal Website Admin panel "
+            f"by '{_sanitize_header_value(admin_user, 80)}'.\n"
+            "Your SMTP configuration is working properly!"
+        ),
         recipient_override=payload.recipient,
     )
     return {"success": True, "message": "Test email sent successfully!"}
@@ -474,4 +606,12 @@ async def admin_reset_defaults(_: str = Depends(require_admin)):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Bind to loopback by default: the reverse proxy (Caddy) is the only thing
+    # that should be able to reach this process directly.
+    uvicorn.run(
+        app,
+        host=os.getenv("BIND_HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8000")),
+        proxy_headers=True,
+        forwarded_allow_ips=os.getenv("FORWARDED_ALLOW_IPS", "127.0.0.1"),
+    )
