@@ -1,4 +1,4 @@
-from email.headerregistry import Address  # noqa: F401  (kept for typing clarity)
+from contextlib import asynccontextmanager
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import os
@@ -39,6 +39,14 @@ from storage import (  # noqa: E402
 
 DEBUG = os.getenv("DEBUG", "false").strip().lower() in {"1", "true", "yes", "on"}
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    for warning in startup_warnings():
+        print(f"[config] WARNING: {warning}")
+    yield
+
+
 # Interactive API docs enumerate every admin route; keep them off in production.
 app = FastAPI(
     title="Personal Website & Portfolio Admin API",
@@ -46,13 +54,8 @@ app = FastAPI(
     docs_url="/docs" if DEBUG else None,
     redoc_url="/redoc" if DEBUG else None,
     openapi_url="/openapi.json" if DEBUG else None,
+    lifespan=lifespan,
 )
-
-
-@app.on_event("startup")
-async def _log_configuration_warnings() -> None:
-    for warning in startup_warnings():
-        print(f"[config] WARNING: {warning}")
 
 
 @app.exception_handler(RequestValidationError)

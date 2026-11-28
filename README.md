@@ -13,6 +13,8 @@ admin CMS at `/admin`.
 
 ## Local development
 
+Requires Node 20+ and Python 3.11–3.14.
+
 ```bash
 npm install
 npm start                 # http://127.0.0.1:3000, proxies /api to :8000
