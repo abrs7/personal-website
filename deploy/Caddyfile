@@ -29,26 +29,28 @@ abrahamcodes.com {
 		}
 	}
 
-	# The admin panel is a client route; keep it out of search results.
-	handle /admin* {
-		header X-Robots-Tag "noindex, nofollow"
-		root * /var/www/abrahamcodes.com
-		try_files {path} /index.html
-		file_server
-	}
-
 	# ---------------------------------------------------------------------
 	# Static SPA with history-API fallback
 	# ---------------------------------------------------------------------
 	handle {
 		root * /var/www/abrahamcodes.com
 
-		# Fingerprinted assets can be cached hard; index.html must not be.
+		# Fingerprinted assets never change under the same name, so cache hard.
 		@assets path /assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"
 
-		@html path / /index.html
-		header @html Cache-Control "no-cache"
+		# Everything else is an SPA route served from index.html. Without an
+		# explicit Cache-Control, browsers apply heuristic freshness and can
+		# serve a stale page for days, so require revalidation on each hit.
+		# This must cover /about, /projects, /admin and friends, not just "/".
+		@documents {
+			not path /assets/*
+		}
+		header @documents Cache-Control "no-cache"
+
+		# The admin panel is a client route; keep it out of search results.
+		@admin path /admin /admin/*
+		header @admin X-Robots-Tag "noindex, nofollow"
 
 		try_files {path} /index.html
 		file_server
