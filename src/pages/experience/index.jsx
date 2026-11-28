@@ -55,7 +55,7 @@ const Experience = () => {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Professional Experience - Abraham Asrat | Senior Backend Engineer"
-        description="Explore Abraham Asrat's professional journey as a Senior Backend Engineer with 4+ years of experience in Java, Spring Boot, Python, and fintech, serving 1M+ users across 25+ projects delivered."
+        description="Abraham Asrat's professional journey as a Senior Backend Engineer with 4+ years of experience in Java, Spring Boot, Python and fintech, owning M-PESA services used by 1M+ active users."
         keywords="Abraham Asrat, Senior Backend Engineer, Java, Spring Boot, Python, Django, Safaricom Ethiopia, Global Atlantic, Purpose Black Ethiopia, ArifPay"
       />
       <Header />
@@ -74,9 +74,9 @@ const Experience = () => {
             </h1>
 
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-              4+ years of backend engineering excellence, serving 1M+ active users across fintech,
-              e-commerce, and enterprise platforms with 25+ projects delivered and 20% process
-              optimization through automation.
+              4+ years of backend engineering across fintech, e-commerce and enterprise platforms —
+              currently owning M-PESA super app services used by 1M+ active users, with 50M+ ETB
+              moving through them daily.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

@@ -80,7 +80,7 @@ export const WorkExperienceModal = ({ initial, onClose, onSave }) => {
     badgeBgClass: initial?.badgeBgClass || 'bg-primary',
     companyLogo:
       initial?.companyLogo ||
-      'https://images.unsplash.com/photo-1497366216548-37526070297c',
+      '',
     industriesText: (initial?.industries || ['fintech']).join(', '),
     techGroupsText: (initial?.techGroups || ['java', 'database']).join(', '),
     impactLevelsText: (initial?.impactLevels || ['high']).join(', '),

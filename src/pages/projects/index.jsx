@@ -135,7 +135,7 @@ def process_payment(request):
     description: "Advanced recommendation system using collaborative filtering and deep learning to personalize user experiences with 40% improvement in engagement.",
     fullDescription: `ML Recommendation Engine is a sophisticated machine learning system that leverages collaborative filtering, content-based filtering, and deep learning techniques to provide personalized recommendations. The system processes user behavior data in real-time to deliver highly relevant suggestions.\n\nThe engine has achieved a 40% improvement in user engagement metrics and a 25% increase in conversion rates. It handles over 100,000 recommendation requests per minute with sub-100ms latency.`,
     technologies: ["Python", "TensorFlow", "Scikit-learn", "Apache Kafka", "MongoDB", "FastAPI", "Docker", "Kubernetes"],
-    demoUrl: "https://demo.ml-recommendations.com",
+    demoUrl: null,
     githubUrl: "https://github.com/abrs7",
     metrics: [
     { value: "40%", label: "Engagement ↑" },
@@ -336,7 +336,7 @@ def process_payment(request):
     description: "Interactive analytics dashboard providing real-time insights with advanced data visualization and customizable reporting capabilities.",
     fullDescription: `Real-time Analytics Dashboard is a comprehensive data visualization platform that provides instant insights into business metrics and KPIs. The dashboard processes millions of data points in real-time and presents them through interactive charts, graphs, and custom visualizations.\n\nThe platform supports custom dashboard creation, automated reporting, and advanced filtering capabilities. It integrates with multiple data sources and provides role-based access to different analytics views.`,
     technologies: ["React", "D3.js", "TypeScript", "WebSocket", "Chart.js", "Tailwind CSS", "Vite", "Zustand"],
-    demoUrl: "https://demo.analytics-dashboard.com",
+    demoUrl: null,
     githubUrl: "https://github.com/abrs7",
     metrics: [
     { value: "1M+", label: "Data Points" },
@@ -442,7 +442,7 @@ def process_payment(request):
     description: "Scalable microservices architecture for e-commerce platform handling high-volume transactions with advanced inventory management and order processing.",
     fullDescription: `E-commerce Microservices platform is a comprehensive backend solution designed to handle high-volume e-commerce operations. The system is built using microservices architecture with independent services for user management, product catalog, inventory, orders, payments, and notifications.\n\nThe platform handles over 10,000 concurrent users and processes thousands of orders daily with 99.9% uptime. It features advanced inventory management, real-time stock updates, and automated order fulfillment workflows.`,
     technologies: ["Java", "Spring Boot", "PostgreSQL", "Apache Kafka", "Redis", "Docker", "Kubernetes", "Elasticsearch"],
-    demoUrl: "https://demo.ecommerce-api.com",
+    demoUrl: null,
     githubUrl: "https://github.com/abrs7",
     metrics: [
     { value: "10K+", label: "Concurrent Users" },

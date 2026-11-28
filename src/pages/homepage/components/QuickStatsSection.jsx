@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import Icon from '../../../components/AppIcon';
 
+// Every figure here maps to a specific, verifiable line in the CV.
 const FINAL_VALUES = {
-  users: 1000000,
-  optimization: 20,
-  projects: 25,
-  uptime: 99.9
+  users: 1000000,     // M-PESA super app active users (Safaricom Ethiopia)
+  manualWork: 80,     // Manual intervention cut by Control-M automation (GAFG)
+  dailyEtb: 50,       // 50M+ ETB processed daily through M-PESA services
+  uptime: 99.9        // Uptime sustained on critical financial batch processes
 };
 
 const QuickStatsSection = () => {
   const [counters, setCounters] = useState({
     users: 0,
-    optimization: 0,
-    projects: 0,
+    manualWork: 0,
+    dailyEtb: 0,
     uptime: 0
   });
 
@@ -28,8 +29,8 @@ const QuickStatsSection = () => {
 
       setCounters({
         users: Math.round(FINAL_VALUES.users * progress),
-        optimization: Math.round(FINAL_VALUES.optimization * progress),
-        projects: Math.round(FINAL_VALUES.projects * progress),
+        manualWork: Math.round(FINAL_VALUES.manualWork * progress),
+        dailyEtb: Math.round(FINAL_VALUES.dailyEtb * progress),
         uptime: Number((FINAL_VALUES.uptime * progress).toFixed(1))
       });
 
@@ -46,27 +47,27 @@ const QuickStatsSection = () => {
       icon: 'Users',
       value: counters.users,
       suffix: '+',
-      label: 'Users Served',
-      description: 'Active users across fintech & commerce platforms',
+      label: 'Active Users',
+      description: 'On the M-PESA super app services I own at Safaricom Ethiopia',
       color: 'text-conversion-accent',
       bgColor: 'bg-conversion-accent/10',
       format: 'compact'
     },
     {
       icon: 'TrendingUp',
-      value: counters.optimization,
-      suffix: '%',
-      label: 'Process Optimization',
-      description: 'Streamlined workflows and reduced manual effort',
+      value: counters.dailyEtb,
+      suffix: 'M+ ETB',
+      label: 'Processed Daily',
+      description: 'Daily transaction volume flowing through those services',
       color: 'text-cta',
       bgColor: 'bg-cta/10'
     },
     {
-      icon: 'Code',
-      value: counters.projects,
-      suffix: '+',
-      label: 'Projects Delivered',
-      description: 'Production-ready backend & full-stack solutions',
+      icon: 'Workflow',
+      value: counters.manualWork,
+      suffix: '%',
+      label: 'Less Manual Work',
+      description: 'Manual intervention removed by Control-M batch automation',
       color: 'text-warning',
       bgColor: 'bg-warning/10'
     },
@@ -74,8 +75,8 @@ const QuickStatsSection = () => {
       icon: 'ShieldCheck',
       value: counters.uptime,
       suffix: '%',
-      label: 'System Reliability',
-      description: 'Uptime across critical production services',
+      label: 'Batch Uptime',
+      description: 'Sustained on critical financial batch processes',
       color: 'text-trust-builder',
       bgColor: 'bg-trust-builder/10'
     }

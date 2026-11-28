@@ -31,8 +31,8 @@ const Footer = () => {
               <span className="text-xl font-bold text-foreground">Abraham Asrat</span>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-              Backend Engineer &amp; Full-Stack Developer crafting scalable solutions
-              for fintech and enterprise systems.
+              Senior Backend Engineer working on payment and commerce systems
+              with Java, Spring Boot and Python.
             </p>
             <div className="flex items-center space-x-3">
               {socialLinks.map((social) => (

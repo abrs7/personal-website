@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Image from '../../../components/AppImage';
 import Button from '../../../components/ui/Button';
 import { downloadResume } from '../../../utils/api';
 
 const HeroSection = () => {
   const navigate = useNavigate();
+  const [showPhoto, setShowPhoto] = useState(true);
 
   return (
     <section className="relative bg-background-canvas py-16 lg:py-24 overflow-hidden">
@@ -62,15 +62,15 @@ const HeroSection = () => {
             <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border">
               <div className="text-center sm:text-left">
                 <div className="text-2xl font-bold text-primary">1M+</div>
-                <div className="text-sm text-muted-foreground">Users Served</div>
+                <div className="text-sm text-muted-foreground">Active Users</div>
               </div>
               <div className="text-center sm:text-left">
-                <div className="text-2xl font-bold text-accent">25+</div>
-                <div className="text-sm text-muted-foreground">Projects Delivered</div>
+                <div className="text-2xl font-bold text-accent">50M+</div>
+                <div className="text-sm text-muted-foreground">ETB Daily</div>
               </div>
               <div className="text-center sm:text-left">
-                <div className="text-2xl font-bold text-trust-builder">20%</div>
-                <div className="text-sm text-muted-foreground">Process Optimization</div>
+                <div className="text-2xl font-bold text-trust-builder">80%</div>
+                <div className="text-sm text-muted-foreground">Less Manual Work</div>
               </div>
             </div>
           </div>
@@ -80,11 +80,25 @@ const HeroSection = () => {
             <div className="relative">
               <div className="w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-2xl overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20 p-1">
                 <div className="w-full h-full rounded-2xl overflow-hidden bg-card">
-                  <Image
-                    src="https://res.cloudinary.com/dril6qcv0/image/upload/v1762085838/Gemini_Generated_Image_815dsr815dsr815d_mkearc.png"
-                    alt="Professional headshot of Abraham Asrat, Senior Backend Engineer"
-                    className="w-full h-full object-cover"
-                  />
+                  {/* Drop a real photo at public/assets/images/profile.jpg and it
+                      appears here automatically. Until then this falls back to a
+                      monogram rather than showing a stand-in face. */}
+                  {showPhoto ? (
+                    <img
+                      src={`${import.meta.env.BASE_URL}assets/images/profile.jpg`}
+                      alt="Abraham Asrat, Senior Backend Engineer"
+                      className="w-full h-full object-cover"
+                      onError={() => setShowPhoto(false)}
+                    />
+                  ) : (
+                    <div
+                      className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20"
+                      aria-label="Abraham Asrat"
+                      role="img"
+                    >
+                      <span className="text-7xl font-bold text-primary/70 select-none">AA</span>
+                    </div>
+                  )}
                 </div>
               </div>
 

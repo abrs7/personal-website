@@ -190,9 +190,9 @@ const CallToAction = () => {
                   <div className="text-4xl font-bold text-foreground mb-1">4+</div>
                   <div className="text-muted-foreground mb-4 text-sm">Years of Experience</div>
                   <div className="text-2xl font-bold text-primary mb-1">1M+</div>
-                  <div className="text-muted-foreground mb-4 text-sm">Users Served</div>
-                  <div className="text-2xl font-bold text-accent mb-1">25+</div>
-                  <div className="text-muted-foreground text-sm">Projects Delivered</div>
+                  <div className="text-muted-foreground mb-4 text-sm">Active Users</div>
+                  <div className="text-2xl font-bold text-accent mb-1">50M+</div>
+                  <div className="text-muted-foreground text-sm">ETB Processed Daily</div>
                 </div>
               </div>
 

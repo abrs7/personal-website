@@ -62,12 +62,28 @@ const ExperienceTimeline = ({ filters = { technology: 'all', industry: 'all', im
               {/* Header */}
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                    <Image
-                      src={exp.companyLogo || 'https://images.unsplash.com/photo-1497366216548-37526070297c'}
-                      alt={exp.companyLogoAlt || `${exp.company} logo`}
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-muted flex-shrink-0 flex items-center justify-center">
+                    {exp.companyLogo ? (
+                      <Image
+                        src={exp.companyLogo}
+                        alt={exp.companyLogoAlt || `${exp.company} logo`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      // No real logo on file — show initials rather than a stock
+                      // photo that only looks like a company mark.
+                      <span
+                        aria-hidden="true"
+                        className="text-base font-semibold text-muted-foreground"
+                      >
+                        {exp.company
+                          ?.split(/\s+/)
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((word) => word[0]?.toUpperCase())
+                          .join('')}
+                      </span>
+                    )}
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-foreground">{exp.role}</h3>

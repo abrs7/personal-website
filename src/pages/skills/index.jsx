@@ -23,17 +23,81 @@ const Skills = () => {
   const [sortBy, setSortBy] = useState('name');
   const [viewMode, setViewMode] = useState('grid'); // grid, timeline, radar
 
-  // Mock skills data
+  // Skills data — keep every claim traceable to the CV
   const skills = [
+    {
+      id: 11,
+      name: "Java",
+      category: "Backend Development",
+      proficiency: "Expert",
+      experience: "Primary stack — M-PESA backend services at Safaricom Ethiopia",
+      icon: "Coffee",
+      lastUsed: "Currently",
+      yearLearned: "2022",
+      description: `Primary language for production payment systems. Builds the Java services behind the M-PESA super app — back-office, push notifications, mini-app backends and the analytics pipeline — serving 1M+ active users and 50M+ ETB in daily transactions.`,
+      keyFeatures: [
+        "Production payment services",
+        "Concurrency & performance tuning",
+        "JPA / Hibernate data access",
+        "Maven & Gradle build pipelines",
+        "JUnit testing",
+        "Event-driven integration with Kafka"
+      ],
+      projects: [
+        "M-PESA Super App Backend",
+        "Push Notification Infrastructure",
+        "uShop Mini-App Backend",
+        "Cross-App Telemetry Platform"
+      ],
+      certifications: [],
+      learningPath: [
+        "Project Loom virtual threads",
+        "JVM performance profiling",
+        "Native images with GraalVM",
+        "Advanced reactive patterns"
+      ]
+    },
+    {
+      id: 12,
+      name: "Spring Boot",
+      category: "Backend Development",
+      proficiency: "Expert",
+      experience: "Primary framework for production fintech services",
+      icon: "Leaf",
+      lastUsed: "Currently",
+      yearLearned: "2022",
+      description: `Framework behind the M-PESA digital channel services. Covers Spring Data JPA, Spring Security, Spring Kafka and GraphQL endpoints, with API gateway integration (Apigee) and Keycloak / OAuth2 for authentication.`,
+      keyFeatures: [
+        "Spring Data JPA & transactions",
+        "Spring Security with Keycloak / OAuth2",
+        "Spring Kafka event streaming",
+        "REST & GraphQL API design",
+        "API gateway integration (Apigee)",
+        "Microservice configuration & observability"
+      ],
+      projects: [
+        "M-PESA Back-Office Services",
+        "GraphQL API Layer",
+        "Mini-App Payment & Remittance Journeys",
+        "Event-Driven Analytics Pipeline"
+      ],
+      certifications: [],
+      learningPath: [
+        "Spring Modulith",
+        "Advanced observability with Micrometer",
+        "Resilience patterns at scale",
+        "Spring Cloud Gateway"
+      ]
+    },
     {
       id: 1,
       name: "Python",
       category: "Backend Development",
       proficiency: "Expert",
-      experience: "5+ years of professional development",
+      experience: "4+ years of professional development",
       icon: "Code2",
-      lastUsed: "October 2025",
-      yearLearned: "2019",
+      lastUsed: "Currently",
+      yearLearned: "2021",
       description: `Advanced Python development with expertise in Django, Flask, FastAPI, and microservices architecture. Extensive experience in building scalable backend systems, API development, and data processing pipelines.`,
       keyFeatures: [
         "Django & Flask web frameworks",
@@ -43,11 +107,8 @@ const Skills = () => {
         "Machine learning integration",
         "Automated testing & CI/CD"
       ],
-      projects: ["ArifPay Payment Gateway", "Global Atlantic Backend", "ML Workflow Automation", "E-commerce Platform"],
-      certifications: [
-        { name: "Python Institute PCAP", issuer: "Python Institute", date: "2020" },
-        { name: "Django Advanced Certification", issuer: "Django Software Foundation", date: "2021" }
-      ],
+      projects: ["ArifPay Payment Gateway", "Control-M Batch Automation", "ML Workflow Automation", "E-commerce Platform"],
+      certifications: [],
       learningPath: [
         "Advanced async programming patterns",
         "Performance optimization techniques",
@@ -62,8 +123,8 @@ const Skills = () => {
       proficiency: "Expert",
       experience: "4+ years of modern JS development",
       icon: "Zap",
-      lastUsed: "October 2025",
-      yearLearned: "2020",
+      lastUsed: "Currently",
+      yearLearned: "2021",
       description: `Modern JavaScript development with ES6+, React ecosystem, Node.js, and full-stack applications. Strong foundation in functional programming, async patterns, and performance optimization.`,
       keyFeatures: [
         "ES6+ modern syntax",
@@ -73,10 +134,8 @@ const Skills = () => {
         "Webpack & build tools",
         "Testing frameworks (Jest, Cypress)"
       ],
-      projects: ["Portfolio Website", "React Dashboard", "Mobile App Development", "Real-time Chat Application"],
-      certifications: [
-        { name: "JavaScript Algorithms and Data Structures", issuer: "freeCodeCamp", date: "2020" }
-      ],
+      projects: ["Portfolio Website", "React Dashboard", "Student Management Platform", "Portfolio Admin CMS"],
+      certifications: [],
       learningPath: [
         "Advanced React patterns",
         "WebAssembly integration",
@@ -91,7 +150,7 @@ const Skills = () => {
       proficiency: "Advanced",
       experience: "3+ years of database design & optimization",
       icon: "Database",
-      lastUsed: "September 2025",
+      lastUsed: "Currently",
       yearLearned: "2021",
       description: `Advanced PostgreSQL database administration, query optimization, and schema design. Experience with complex queries, indexing strategies, and performance tuning for high-traffic applications.`,
       keyFeatures: [
@@ -118,7 +177,7 @@ const Skills = () => {
       proficiency: "Advanced",
       experience: "3+ years of containerization",
       icon: "Package",
-      lastUsed: "October 2025",
+      lastUsed: "Currently",
       yearLearned: "2021",
       description: `Container orchestration and deployment automation using Docker and Docker Compose. Experience in creating efficient, secure, and scalable containerized applications for production environments.`,
       keyFeatures: [
@@ -145,8 +204,8 @@ const Skills = () => {
       proficiency: "Expert",
       experience: "4+ years of component-based development",
       icon: "Atom",
-      lastUsed: "October 2025",
-      yearLearned: "2020",
+      lastUsed: "Currently",
+      yearLearned: "2021",
       description: `Advanced React development with hooks, context API, performance optimization, and modern patterns. Extensive experience in building complex user interfaces and state management solutions.`,
       keyFeatures: [
         "Functional components & hooks",
@@ -156,10 +215,8 @@ const Skills = () => {
         "Testing with React Testing Library",
         "Server-side rendering (Next.js)"
       ],
-      projects: ["Portfolio Website", "Admin Dashboard", "E-commerce Frontend", "Real-time Analytics"],
-      certifications: [
-        { name: "React Developer Certification", issuer: "Meta", date: "2021" }
-      ],
+      projects: ["Portfolio Website", "Admin Dashboard", "E-commerce Frontend", "Transaction Analytics Dashboard"],
+      certifications: [],
       learningPath: [
         "React 18 concurrent features",
         "Advanced performance patterns",
@@ -174,7 +231,7 @@ const Skills = () => {
       proficiency: "Intermediate",
       experience: "2+ years of cloud infrastructure",
       icon: "Cloud",
-      lastUsed: "August 2025",
+      lastUsed: "Currently",
       yearLearned: "2022",
       description: `Cloud infrastructure management and deployment using AWS services. Experience with EC2, S3, RDS, Lambda, and various AWS tools for scalable application deployment.`,
       keyFeatures: [
@@ -185,7 +242,7 @@ const Skills = () => {
         "CloudFormation templates",
         "IAM security policies"
       ],
-      projects: ["Web Application Hosting", "Data Backup Solutions", "Serverless API", "Auto-scaling Infrastructure"],
+      projects: ["Web Application Hosting", "Automated Backups & CloudWatch Monitoring", "AWS Batch Job Processing", "EC2 / S3 / RDS Deployments"],
       certifications: [],
       learningPath: [
         "AWS Solutions Architect certification",
@@ -199,10 +256,10 @@ const Skills = () => {
       name: "Git",
       category: "Version Control",
       proficiency: "Expert",
-      experience: "5+ years of version control",
+      experience: "4+ years of version control",
       icon: "GitBranch",
-      lastUsed: "October 2025",
-      yearLearned: "2019",
+      lastUsed: "Currently",
+      yearLearned: "2021",
       description: `Advanced Git workflow management, branching strategies, and collaborative development. Expertise in complex merge scenarios, repository management, and CI/CD integration.`,
       keyFeatures: [
         "Advanced branching strategies",
@@ -212,7 +269,7 @@ const Skills = () => {
         "Collaborative workflows",
         "Code review processes"
       ],
-      projects: ["All Development Projects", "Open Source Contributions", "Team Collaboration", "Code Review Systems"],
+      projects: ["CI/CD Pipelines", "Team Code Review", "Release Branching", "Deployment Automation"],
       certifications: [],
       learningPath: [
         "Advanced Git internals",
@@ -228,7 +285,7 @@ const Skills = () => {
       proficiency: "Intermediate",
       experience: "2+ years of ML implementation",
       icon: "Brain",
-      lastUsed: "September 2025",
+      lastUsed: "Currently",
       yearLearned: "2022",
       description: `Machine learning model development and deployment using Python libraries. Experience in supervised learning, data preprocessing, model evaluation, and integration with web applications.`,
       keyFeatures: [
@@ -239,10 +296,8 @@ const Skills = () => {
         "Model deployment",
         "Performance monitoring"
       ],
-      projects: ["ML Workflow Automation", "Predictive Analytics", "Data Classification", "Recommendation System"],
-      certifications: [
-        { name: "Machine Learning Course", issuer: "Stanford Online", date: "2022" }
-      ],
+      projects: ["ML Workflow Automation", "Predictive Analytics", "Data Classification", "Medical Imaging CNN Classifier"],
+      certifications: [],
       learningPath: [
         "Deep learning frameworks",
         "MLOps best practices",
@@ -257,8 +312,8 @@ const Skills = () => {
       proficiency: "Expert",
       experience: "4+ years of API development",
       icon: "Globe",
-      lastUsed: "October 2025",
-      yearLearned: "2020",
+      lastUsed: "Currently",
+      yearLearned: "2021",
       description: `RESTful API design and implementation following industry best practices. Extensive experience in API documentation, authentication, rate limiting, and integration with various frontend applications.`,
       keyFeatures: [
         "RESTful design principles",
@@ -284,7 +339,7 @@ const Skills = () => {
       proficiency: "Advanced",
       experience: "3+ years of agile practices",
       icon: "Users",
-      lastUsed: "October 2025",
+      lastUsed: "Currently",
       yearLearned: "2021",
       description: `Agile project management and software development lifecycle. Experience with Scrum, Kanban, sprint planning, and collaborative development practices in cross-functional teams.`,
       keyFeatures: [
@@ -296,9 +351,7 @@ const Skills = () => {
         "Cross-functional collaboration"
       ],
       projects: ["Team Leadership", "Project Coordination", "Process Improvement", "Stakeholder Management"],
-      certifications: [
-        { name: "Certified Scrum Master", issuer: "Scrum Alliance", date: "2022" }
-      ],
+      certifications: [],
       learningPath: [
         "Advanced Scrum techniques",
         "Scaled Agile Framework (SAFe)",
@@ -331,8 +384,12 @@ const Skills = () => {
           return proficiencyOrder?.[b?.proficiency] - proficiencyOrder?.[a?.proficiency];
         case 'category':
           return a?.category?.localeCompare(b?.category);
-        case 'lastUsed':
-          return new Date(b.lastUsed) - new Date(a.lastUsed);
+        case 'lastUsed': {
+          // "Currently" is not parseable as a date; treat it as most recent.
+          const recency = (value) =>
+            value === 'Currently' ? Infinity : new Date(value).getTime() || 0;
+          return recency(b.lastUsed) - recency(a.lastUsed);
+        }
         default:
           return a?.name?.localeCompare(b?.name);
       }

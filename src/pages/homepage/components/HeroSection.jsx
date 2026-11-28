@@ -18,7 +18,7 @@ public ResponseEntity<Receipt> process(@Valid Request req) {
     language: 'Python',
     code: `# Workflow Automation
 async def automate_batch_pipeline():
-    # Streamlined processes by 20%
+    # 65+ Control-M jobs, 80% less manual work
     return await orchestrate_jobs()`,
     description: 'Process Automation'
   },
@@ -131,15 +131,15 @@ const HeroSection = () => {
             <div className="grid grid-cols-3 gap-6 mb-8">
               <div className="text-center lg:text-left">
                 <div className="text-2xl sm:text-3xl font-bold text-conversion-accent">1M+</div>
-                <div className="text-sm text-muted-foreground">Users Served</div>
+                <div className="text-sm text-muted-foreground">Active Users</div>
               </div>
               <div className="text-center lg:text-left">
-                <div className="text-2xl sm:text-3xl font-bold text-trust-builder">25+</div>
-                <div className="text-sm text-muted-foreground">Projects Delivered</div>
+                <div className="text-2xl sm:text-3xl font-bold text-trust-builder">50M+</div>
+                <div className="text-sm text-muted-foreground">ETB Daily</div>
               </div>
               <div className="text-center lg:text-left">
-                <div className="text-2xl sm:text-3xl font-bold text-cta">20%</div>
-                <div className="text-sm text-muted-foreground">Process Optimization</div>
+                <div className="text-2xl sm:text-3xl font-bold text-cta">80%</div>
+                <div className="text-sm text-muted-foreground">Less Manual Work</div>
               </div>
             </div>
 

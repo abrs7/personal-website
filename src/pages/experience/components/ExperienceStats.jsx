@@ -13,18 +13,18 @@ const ExperienceStats = () => {
     },
     {
       id: 2,
-      icon: "Briefcase",
-      value: "25+",
-      label: "Projects Delivered",
-      description: "Production backend & full-stack systems",
+      icon: "Banknote",
+      value: "50M+ ETB",
+      label: "Processed Daily",
+      description: "Daily transaction volume through M-PESA services",
       color: "text-success"
     },
     {
       id: 3,
       icon: "TrendingUp",
-      value: "20%",
-      label: "Process Optimization",
-      description: "Streamlined workflows & reduced manual overhead",
+      value: "80%",
+      label: "Less Manual Work",
+      description: "Manual intervention removed via Control-M automation",
       color: "text-warning"
     },
     {
@@ -38,7 +38,7 @@ const ExperienceStats = () => {
     {
       id: 5,
       icon: "Building",
-      value: "6",
+      value: "7",
       label: "Organizations",
       description: "Fintech, enterprise, e-commerce & ML teams",
       color: "text-conversion-accent"
@@ -47,8 +47,8 @@ const ExperienceStats = () => {
       id: 6,
       icon: "Award",
       value: "99.9%",
-      label: "System Uptime",
-      description: "Reliability across critical production services",
+      label: "Batch Uptime",
+      description: "Sustained on critical financial batch processes",
       color: "text-trust-builder"
     }
   ];
