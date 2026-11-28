@@ -1,107 +1,140 @@
-# React
+# abrahamcodes.com
 
-A modern React-based project utilizing the latest frontend technologies and tools for building responsive web applications.
+Personal portfolio site: a React/Vite single-page frontend plus a small FastAPI
+backend that serves the contact form, the public portfolio data, and a protected
+admin CMS at `/admin`.
 
-## 🚀 Features
+## Stack
 
-- **React 18** - React version with improved rendering and concurrent features
-- **Vite** - Lightning-fast build tool and development server
-- **Redux Toolkit** - State management with simplified Redux setup
-- **TailwindCSS** - Utility-first CSS framework with extensive customization
-- **React Router v6** - Declarative routing for React applications
-- **Data Visualization** - Integrated D3.js and Recharts for powerful data visualization
-- **Form Management** - React Hook Form for efficient form handling
-- **Animation** - Framer Motion for smooth UI animations
-- **Testing** - Jest and React Testing Library setup
+- **Frontend** — React 19, Vite 7, TailwindCSS, React Router 7
+- **Backend** — FastAPI, served by Uvicorn on loopback
+- **Edge** — Caddy terminates TLS, serves the built SPA, proxies `/api/*`
+- **Storage** — JSON files under `backend/data/` (no database)
 
-## 📋 Prerequisites
-
-- Node.js (v14.x or higher)
-- npm or yarn
-
-## 🛠️ Installation
-
-1. Install dependencies:
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-   
-2. Start the development server:
-   ```bash
-   npm start
-   # or
-   yarn start
-   ```
-
-## 📁 Project Structure
-
-```
-react_app/
-├── public/             # Static assets
-├── src/
-│   ├── components/     # Reusable UI components
-│   ├── pages/          # Page components
-│   ├── styles/         # Global styles and Tailwind configuration
-│   ├── App.jsx         # Main application component
-│   ├── Routes.jsx      # Application routes
-│   └── index.jsx       # Application entry point
-├── .env                # Environment variables
-├── index.html          # HTML template
-├── package.json        # Project dependencies and scripts
-├── tailwind.config.js  # Tailwind CSS configuration
-└── vite.config.js      # Vite configuration
-```
-
-## 🧩 Adding Routes
-
-To add new routes to the application, update the `Routes.jsx` file:
-
-```jsx
-import { useRoutes } from "react-router-dom";
-import HomePage from "pages/HomePage";
-import AboutPage from "pages/AboutPage";
-
-const ProjectRoutes = () => {
-  let element = useRoutes([
-    { path: "/", element: <HomePage /> },
-    { path: "/about", element: <AboutPage /> },
-    // Add more routes as needed
-  ]);
-
-  return element;
-};
-```
-
-## 🎨 Styling
-
-This project uses Tailwind CSS for styling. The configuration includes:
-
-- Forms plugin for form styling
-- Typography plugin for text styling
-- Aspect ratio plugin for responsive elements
-- Container queries for component-specific responsive design
-- Fluid typography for responsive text
-- Animation utilities
-
-## 📱 Responsive Design
-
-The app is built with responsive design using Tailwind CSS breakpoints.
-
-
-## 📦 Deployment
-
-Build the application for production:
+## Local development
 
 ```bash
-npm run build
+npm install
+npm start                 # http://127.0.0.1:3000, proxies /api to :8000
+
+cd backend
+python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
+cp .env.example .env      # then fill it in — see "Admin credentials" below
+./.venv/bin/uvicorn main:app --reload --port 8000
 ```
 
-## 🙏 Acknowledgments
+Set `DEBUG=true` in `backend/.env` for local work. That enables `/docs` and the
+localhost CORS origins; both stay off in production.
 
-- Built with [Rocket.new](https://rocket.new)
-- Powered by React and Vite
-- Styled with Tailwind CSS
+## Admin credentials
 
-Built with ❤️ on Rocket.new
+There are **no default credentials**. If `ADMIN_USERNAME` and a password are not
+configured, every admin route returns `503` and `/admin` cannot be signed into.
+That is deliberate: an unset deployment is locked, not wide open.
+
+Generate a password hash and a token secret:
+
+```bash
+cd backend && python auth.py hash
+```
+
+Paste the two emitted lines into `backend/.env`:
+
+```
+ADMIN_USERNAME=<your username>
+ADMIN_PASSWORD_HASH=scrypt$16384$8$1$...
+ADMIN_TOKEN_SECRET=<64 hex chars>
+```
+
+`ADMIN_TOKEN_SECRET` must be random and at least 32 characters. It is never
+derived from the password — anything derived from a public value would let
+someone recompute the key and mint their own admin tokens.
+
+## Deploying to the VPS
+
+One-time setup on the server:
+
+```bash
+# 1. User and directories
+sudo useradd --system --home /srv/personal-website --shell /usr/sbin/nologin portfolio
+sudo mkdir -p /srv/personal-website /var/www/abrahamcodes.com
+sudo chown -R "$USER":"$USER" /srv/personal-website
+
+# 2. Code
+git clone https://github.com/abrs7/personal-website.git /srv/personal-website
+cd /srv/personal-website
+
+# 3. Backend environment
+cd backend
+python3 -m venv .venv
+./.venv/bin/pip install -r requirements.txt
+cp .env.example .env
+python auth.py hash          # paste output into .env
+chmod 600 .env
+sudo chown -R portfolio:portfolio /srv/personal-website/backend/data
+sudo chown portfolio:portfolio /srv/personal-website/backend/.env
+
+# 4. Service
+sudo cp /srv/personal-website/deploy/portfolio-api.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now portfolio-api
+
+# 5. Caddy
+sudo cp /srv/personal-website/deploy/Caddyfile /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+Thereafter, each release is:
+
+```bash
+cd /srv/personal-website && ./deploy/deploy.sh
+```
+
+### Required `backend/.env` on the VPS
+
+| Variable | Value |
+| --- | --- |
+| `ADMIN_USERNAME` | your admin username |
+| `ADMIN_PASSWORD_HASH` | output of `python auth.py hash` |
+| `ADMIN_TOKEN_SECRET` | 64 random hex characters |
+| `ALLOWED_ORIGINS` | `https://abrahamcodes.com,https://www.abrahamcodes.com` |
+| `TRUST_PROXY_HEADERS` | `true` (Caddy sets `X-Forwarded-For`) |
+| `BIND_HOST` | `127.0.0.1` |
+| `DEBUG` | `false` |
+| `SMTP_SERVER` / `SMTP_PORT` | e.g. `smtp.gmail.com` / `587` |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` | sending account and app password |
+| `TO_EMAIL` | where contact-form mail is delivered |
+
+### Firewall
+
+Only 80 and 443 should be reachable. The API listens on loopback and must not be
+exposed:
+
+```bash
+sudo ufw allow OpenSSH
+sudo ufw allow 80,443/tcp
+sudo ufw enable
+```
+
+### Backups
+
+`backend/data/` holds every CMS edit and the SMTP settings, and nothing else
+keeps a copy:
+
+```bash
+# /etc/cron.daily/portfolio-backup
+tar czf /var/backups/portfolio-$(date +\%F).tar.gz /srv/personal-website/backend/data
+find /var/backups -name 'portfolio-*.tar.gz' -mtime +30 -delete
+```
+
+## Security notes
+
+- Admin tokens are HMAC-signed, expire after 8 hours, and can be revoked
+  server-side via `POST /api/auth/logout`.
+- Login is throttled to 5 attempts per 15 minutes per IP; the contact form to 5
+  submissions per hour.
+- The SMTP test endpoint only delivers to the configured recipient, and the
+  stored SMTP password is never forwarded to a newly nominated server.
+- `/docs`, `/redoc` and `/openapi.json` are disabled unless `DEBUG=true`.
+- Production builds carry no source maps.

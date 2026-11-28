@@ -1,0 +1,53 @@
+# /etc/systemd/system/portfolio-api.service
+#
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now portfolio-api
+#   sudo systemctl status portfolio-api
+#   journalctl -u portfolio-api -f
+
+[Unit]
+Description=Personal Website Portfolio API (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+WorkingDirectory=/srv/personal-website/backend
+EnvironmentFile=/srv/personal-website/backend/.env
+
+# Bind to loopback only — Caddy is the sole public entry point.
+ExecStart=/srv/personal-website/backend/.venv/bin/uvicorn main:app \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --proxy-headers \
+    --forwarded-allow-ips 127.0.0.1
+
+Restart=always
+RestartSec=3
+
+# --- Hardening -------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+
+# Only the CMS data directory is writable.
+ReadWritePaths=/srv/personal-website/backend/data
+
+[Install]
+WantedBy=multi-user.target

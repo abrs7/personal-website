@@ -1,15 +1,16 @@
 {
-  "short_name": "abraham-asrat-portfolio",
-  "name": "abraham-asrat-portfolio",
+  "short_name": "Abraham Asrat",
+  "name": "Abraham Asrat — Backend Engineer",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#0F172A",
+  "background_color": "#0F172A"
 }

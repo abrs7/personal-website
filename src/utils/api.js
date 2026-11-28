@@ -1,5 +1,9 @@
 // API configuration and utilities
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+// Empty default = same-origin requests. Every route below already carries its
+// own '/api/...' prefix, which Caddy reverse-proxies to the FastAPI process, so
+// no host needs to be baked into the bundle. An absolute http:// default would
+// be blocked as mixed content once the site is served over HTTPS.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const ADMIN_TOKEN_KEY = 'portfolio_admin_token';
 
 const showNotice = (message, type = 'info') => {
