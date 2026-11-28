@@ -9,7 +9,7 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <PageMeta title="404 - Page Not Found | Abraham Asrat" />
+      <PageMeta title="404 - Page Not Found | Abraham Asrat" noindex />
       <Header />
       <main className="flex-1 flex flex-col items-center justify-center p-4 pt-28">
         <div className="text-center max-w-md">

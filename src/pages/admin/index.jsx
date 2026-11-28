@@ -142,7 +142,7 @@ const AdminPage = () => {
   if (!adminUser) {
     return (
       <>
-        <PageMeta title="Admin Sign In - Abraham Asrat" description="Portfolio administration sign in." />
+        <PageMeta title="Admin Sign In - Abraham Asrat" description="Portfolio administration sign in." noindex />
         <AdminLogin onSuccess={handleLoginSuccess} />
       </>
     );
@@ -155,7 +155,7 @@ const AdminPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <PageMeta title="Admin Dashboard - Abraham Asrat" description="Manage portfolio content and SMTP settings." />
+      <PageMeta title="Admin Dashboard - Abraham Asrat" description="Manage portfolio content and SMTP settings." noindex />
 
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-card/95 backdrop-blur border-b border-border">
